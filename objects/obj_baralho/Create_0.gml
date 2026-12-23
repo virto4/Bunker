@@ -10,6 +10,7 @@ comecou = false
 cartas = []
 carta_monte = 0
 carta_monte_passada = 0
+carta_proibida = 0 //carta que acabou de ser pega do descarte: não pode ser devolvida na mesma vez
 sua_vez = true
 cartas_davi = []
 cartas_roger = []

@@ -50,22 +50,24 @@ tirar_mala = false
 mala_question = false
 mala_interface = false
 mala_interface_aux = false
-mudar_mala = true
+mudar_mala = false
 vez_mala = 1
 mala_atual = []
 
 mala_posicoes = [
-	[700, 600],
-	[1100, 800],
-	[830, 700],
-	[1150, 700]
-] //certifique-se que todos os sprites sao 32 x 32
+	[700, 655],
+	[870, 655],
+	[1040, 655],
+	[1210, 655]
+]
+//Na estratégia vencedora do GDD, o que não veio da casa tem que poder ser obtido aqui:
+//chumbo para os vazamentos, pilhas para o rádio, repolho para o escorbuto, antibióticos e água para o fim do jogo
 mala_itens = {
-	mala1: [[obj_agua, 3, false], [obj_arroz, 2, false], [obj_antibiotico, 1, false]],
-	mala2: [[obj_acucar, 2, false], [obj_chumbo, 4, false], [obj_municao, 3, false]],
-	mala3: [[obj_pilha, 1, false], [obj_municao, 6, false]],
-	mala4: [[obj_curativo, 4, false], [obj_batata, 2, false]],
-	mala5: [[obj_cerveja, 1, false], [obj_agua, 2, false]]
+	mala1: [[obj_agua, 3, false], [obj_antibiotico, 2, false], [obj_chumbo, 2, false], [obj_arroz, 2, false]],
+	mala2: [[obj_pilha, 1, false], [obj_chumbo, 3, false], [obj_municao, 3, false], [obj_acucar, 2, false]],
+	mala3: [[obj_agua, 3, false], [obj_municao, 4, false], [obj_repolho, 2, false], [obj_antibiotico, 1, false]],
+	mala4: [[obj_curativo, 4, false], [obj_batata, 3, false], [obj_frango, 3, false]],
+	mala5: [[obj_cerveja, 1, false], [obj_agua, 4, false], [obj_antibiotico, 2, false]]
 }
 
 escureceu = false
@@ -80,6 +82,39 @@ alpha_davi = 0
 esperando_davi = false
 considerar_loots = true
 roger_sai_aux = true
+loot_coleta = [] //o que foi trazido da última saída
+loot_entregue = false
+
+function entregar_loot() { //coloca no Bunker o que foi encontrado lá fora
+	if loot_entregue {
+		return
+	}
+	loot_entregue = true
+	for (var i = array_length(loot_coleta) - 1; i >= 0; i--) {
+		if !ganhar_item(loot_coleta[i][0], loot_coleta[i][1]) { //item único repetido: nem aparece na lista
+			array_delete(loot_coleta, i, 1)
+		}
+	}
+}
+
+function texto_loot(_inicio) {
+	if array_length(loot_coleta) == 0 {
+		return "Nada de útil foi encontrado lá fora desta vez."
+	}
+	var _texto = _inicio
+	for (var i = 0; i < array_length(loot_coleta); i++) {
+		_texto += (i > 0 ? ", " : "") + variable_struct_get(global.nomes, object_get_name(loot_coleta[i][0])) + " x " + string(loot_coleta[i][1])
+	}
+	return _texto + "."
+}
+
+function preparar_saida() { //tira uma cópia: o próximo evento pode trocar coleta_atual antes de o personagem voltar
+	loot_coleta = []
+	for (var i = 0; i < array_length(coleta_atual); i++) {
+		array_push(loot_coleta, [coleta_atual[i][0], coleta_atual[i][1]])
+	}
+	loot_entregue = false
+}
 alpha_coleta = 0
 roger_sai = false
 davi_sai = false
@@ -87,15 +122,15 @@ tirar_coleta = false
 sair_bunker = false
 evento_coleta = false
 coleta_aux = false
-mudar_coleta = true
+mudar_coleta = false
 vez_coleta = 1
 coleta_atual = []
 itens_coleta = {
-	saida1: [[obj_agua, 5], [obj_repolho, 1], [obj_aspirina, 2]],
-	saida2: [[obj_curativo, 5], [obj_municao, 4]],
-	saida3: [[obj_escondidinho, 2], [obj_chumbo, 4]],
-	saida4: [[obj_pilha, 1], [obj_ovo, 3]],
-	saida5: [[obj_cookie, 5], [obj_curativo, 2]]
+	saida1: [[obj_agua, 5], [obj_repolho, 2], [obj_aspirina, 2], [obj_inseticida, 1]],
+	saida2: [[obj_curativo, 4], [obj_municao, 4], [obj_frango, 3], [obj_arroz, 3]],
+	saida3: [[obj_escondidinho, 3], [obj_chumbo, 3], [obj_pilha, 1]],
+	saida4: [[obj_pilha, 1], [obj_ovo, 3], [obj_agua, 4]],
+	saida5: [[obj_cookie, 5], [obj_curativo, 2], [obj_chucrute, 1]]
 }
 
 itens_comerciante = []
@@ -109,13 +144,13 @@ mudar_vez = true
 fechar = false
 trocas = {
 	comerciante1: [obj_inseticida, obj_bolo_chocolate, obj_arroz_frango, obj_chumbo, obj_alface, obj_chocolate],
-	jogador1: [obj_pilha, obj_chocolate, obj_frango, obj_mapa, obj_salada, obj_farinha],
+	jogador1: [obj_cerveja, obj_chocolate, obj_frango, obj_agua, obj_salada, obj_farinha],
 	comerciante2: [obj_radio, obj_chumbo, obj_antibiotico, obj_aspirina, obj_cookie, obj_farinha],
 	jogador2: [obj_tv, obj_escondidinho, obj_curativo, obj_antibiotico, obj_farinha, obj_chocolate],
 	comerciante3: [obj_domino, obj_curativo, obj_chucrute, obj_repolho, obj_escondidinho, obj_ovo_mexido],
 	jogador3: [obj_municao, obj_cerveja, obj_agua, obj_alface, obj_batata, obj_ovo],
 	comerciante4: [obj_inseticida, obj_bolo_chocolate, obj_arroz_frango, obj_chumbo, obj_alface, obj_chocolate],
-	jogador4: [obj_pilha, obj_chocolate, obj_frango, obj_mapa, obj_salada, obj_farinha],
+	jogador4: [obj_cerveja, obj_chocolate, obj_frango, obj_agua, obj_salada, obj_farinha],
 	comerciante5: [obj_domino, obj_curativo, obj_chucrute, obj_repolho, obj_escondidinho, obj_ovo_mexido],
 	jogador5: [obj_municao, obj_cerveja, obj_agua, obj_alface, obj_batata, obj_ovo],
 }
@@ -161,7 +196,7 @@ instanciou_infiltracoes = false
 
 evento_canos = false
 
-evento_hoje = 0 //irei trabalhar com todos os eventos no inicio para fins de teste
+evento_hoje = 0
 
 instanciou_baratas = false
 baratas_aux = false
@@ -219,14 +254,13 @@ crianca_aux = true
 canos = true
 
 doenca_gata = false
-remedio_gata = false
+remedio_gata = false //true enquanto Meredith está doente
+dias_gata_doente = 0
 
-eventos_inicio = [
-	"ventilacao",
-	//"baratas",
-	"capivara",
+eventos_inicio = embaralhar([
 	"gripe",
 	"enxaqueca",
+	"baratas",
 	"doenca_gata",
 	"freddie",
 	"coleta",
@@ -234,8 +268,9 @@ eventos_inicio = [
 	"comerciante",
 	"comerciante",
 	"mala",
+	"capivara",
 	"barata"
-]
+])
 
 inicio_data = {
 	dia2: eventos_inicio[0],
@@ -252,7 +287,7 @@ inicio_data = {
 	dia16: eventos_inicio[11],
 }
 
-eventos_meio = embaralhar ([
+eventos_meio = embaralhar([
 	"doenca_gata",
 	"emma",
 	"rachaduras",
@@ -357,8 +392,9 @@ function evento() {
 		case "mib":
 			mib = true
 			break
-		case "fredie":
+		case "freddie":
 			fredie = true
+			break
 		case "gripe":
 			gripe = true
 			break
@@ -367,10 +403,13 @@ function evento() {
 			break
 		case "coleta":
 			evento_coleta = true
+			coleta_aux = false
+			mudar_coleta = true
 			break
 		case "mala":
 			mala = true
 			mala_aux = true
+			mudar_mala = true
 			break
 		case "leptospirose":
 			leptospirose = true

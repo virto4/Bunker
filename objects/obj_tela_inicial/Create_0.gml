@@ -1,7 +1,27 @@
-/// @description Inserir descrição aqui
-// Você pode escrever seu código neste editor
+/// @description Tela inicial, conquistas e carregamento
+if instance_number(obj_tela_inicial) > 1 { //é persistente: ao voltar das conquistas a room criaria outra
+	instance_destroy()
+	exit
+}
+instalar_tratamento_de_erros()
 persistent = true
-audio_play_sound(snd_floresta, 1, true)
+global.tem_tela_aberta = false
+tocar_em_loop(snd_floresta)
+tocar_em_loop(snd_musica_menu)
+
+//carregamento: manda os sprites para a memória de vídeo aos poucos, para não travar durante o jogo
+carregando = !global.carregou_jogo
+sprites_carregar = carregando ? asset_get_ids(asset_sprite) : []
+sprite_atual = 0
+alpha_carregando = 1
+dicas = [
+	"Dica: o mapa e um traje são indispensáveis para sair do Bunker.",
+	"Dica: teste o contador Geiger quando sentir um gosto metálico.",
+	"Dica: Kelly ensina uma receita nova toda quarta-feira no rádio.",
+	"Dica: conversar, jogar e ouvir rádio mantêm a sanidade em dia.",
+	"Dica: remédio de gente pode não fazer bem a um gato."
+]
+dica = dicas[irandom(array_length(dicas) - 1)]
 pode_tocar = true
 primeiro = false
 primeiro2 = false
@@ -16,45 +36,47 @@ cliques_dividir_tela = 0
 n_alpha = 1
 
 x_nuvem1 = 200
-y_nuvem1 = 200
+y_nuvem1 = 130
 
 x_nuvem2 = 1900
-y_nuvem2 = 800
+y_nuvem2 = 330
 
 x_nuvem3 = 1500
-y_nuvem3 = 500
+y_nuvem3 = 230
 
 x_nuvem4 = 900
-y_nuvem4 = 700
+y_nuvem4 = 90
 
 x_logo = 1920 / 2
-y_logo = 1080 / 2 - 100
+y_logo = 230
 
-x2 = 350
+x2 = 352
 y2 = 150
-width = 512
-height = 256
+width = 340
+height = 170
+//os três cômodos do bunker são os botões
+y_comodos = 832
 
 l_dividir = 36
 x_dividir = 1840
 y_dividir = 80
 
 x_jogar = 1920 / 2
-y_jogar = 1080 - y2
+y_jogar = y_comodos
 mudar_jogo = false
 tempo = 0
 a_jogar = 1
 
 a_conquistas = 1
 x_conquistas = x2
-y_conquistas = 1080 - y2
+y_conquistas = y_comodos
 mudar_conquistas = false
 sair_conquistas = false
 alpha_conquistas = 1
 
 a_sair = 1
 x_sair = 1920 - x2
-y_sair = 1080 - y2
+y_sair = y_comodos
 sair_jogo = false
 alpha = 0
 

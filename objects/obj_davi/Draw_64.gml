@@ -41,9 +41,6 @@ if interagir and etapa {
 }
 
 if interagir and mostrar {
-	if pode_conversar {
-		obj_conquistas.conversou++
-	}
 	if !respondeu {
 		msg = variable_struct_get(falas[fala_dia][fala_atual], "fala")
 	} else {
@@ -155,10 +152,9 @@ if interagir and mostrar {
 			fala_atual++
 			char_index = 0
 		} else if !especial and pode_pular {
-			sao = true
-			aumento_sanidade = 5
-			obj_personagem.sao = true
-			obj_personagem.aumento_sanidade = 5
+			dar_sanidade(5)
+			obj_conquistas.conversou++ //uma por conversa
+			obj_conquistas.salvar_conquistas()
 			audio_stop_sound(snd_dialogo_escrito);
 			variable_struct_set(obj_cursor.interagir, "davi", false)
 			interagir = false
@@ -169,7 +165,7 @@ if interagir and mostrar {
 			char_index = 0
 			fala_atual = 0
 			respondeu = false
-			fala_dia++
+			fala_dia = (fala_dia + 1) mod array_length(falas)
 			etapa2 = true
 		} else if especial {
 			especial = false
@@ -189,7 +185,7 @@ if alimento or remedio or beber_agua {
 		var largura = string_length(nome)
 		draw_set_color(c_black)
 		draw_set_font(fnt_dialogos)
-		draw_text(220, 800, "Você deseja dar a Davi " + nome + " ?")
+		draw_text(220, 800, "Você deseja dar a Davi " + nome + "?")
 		draw_set_font(fnt_dialogos)
 		draw_set_color(c_black)
 		if mouse_sim {

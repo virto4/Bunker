@@ -34,9 +34,9 @@ if image_speed > 0 {
 		is_aberta = false
 	}
 } else if image_index = image_number - 1 and image_speed = 0 {
-	audio_play_sound(snd_geladeira_ronco, 1, true)
+	tocar_em_loop(snd_geladeira_ronco)
 	desenhar = true
-	if keyboard_check(vk_escape) {
+	if esc_apertado() {
 		esc = true
 	}
 	if mouse_check_button_pressed(mb_left) {

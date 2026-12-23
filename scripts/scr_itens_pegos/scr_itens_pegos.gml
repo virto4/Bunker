@@ -1,8 +1,9 @@
 // Os recursos de script mudaram para a v2.3.0; veja
 // https://help.yoyogames.com/hc/en-us/articles/360005277377 para obter mais informações
 itens_pegos = ds_list_create()
-/*
-ds_list_add(itens_pegos,
+
+function itens_de_teste() { //só é usada quando MODO_TESTE (scr_utilidades) está ligado
+	ds_list_add(global.itens_pegos,
     obj_chumbo,
     obj_mapa,
     obj_traje_davi,
@@ -26,7 +27,8 @@ ds_list_add(itens_pegos,
     obj_espanador,
     obj_meredith,
     obj_davi
-)*/
+	)
+}
 
 posicoes = {
 	"obj_chumbo": {"x": 760, "y": 660},
@@ -56,21 +58,22 @@ posicoes = {
 
 casa = [
 	["obj_mapa", 1370, 534],
+	["obj_inseticida", 581, 1003],
 	["obj_traje_davi", 640, 198],
 	["obj_traje_roger", 596, 198],
     ["obj_radio", 548, 677],
     ["obj_machado", 1494, 785],
     ["obj_metralhadora", 308.5, 720],
-    ["obj_picareta", 464, 975.6163],
+    ["obj_picareta", 483, 1002],
     ["obj_pistola", 613, 703.5],
     ["obj_baralho", 936, 692],
     ["obj_contador_geiger", 929, 855],
     ["obj_domino", 945, 804],
     ["obj_tv", 1265, 944],
-	["obj_ferramentas", 378, 216],
+	["obj_ferramentas", 388.5, 190],
 	["obj_espanador", 468, 454],
 	["obj_meredith", 1542, 438],
-	["obj_davi",281,221]
+	["obj_davi", 308.5, 227]
 ]
 
 qtde_slots = {
@@ -177,7 +180,7 @@ nomes = {
 }
 
 descricoes = {
-	"obj_chumbo": "Usado para concertar vazamentos de radiação.",
+	"obj_chumbo": "Usado para consertar vazamentos de radiação.",
 	"obj_mapa": "Usado para explorar mundo afora nos eventos de coleta de itens.",
 	"obj_traje_roger": "Usado para proteger-se quando for sair do Bunker.",
 	"obj_traje_davi": "Usado para proteger-se quando for sair do Bunker.",
@@ -188,22 +191,22 @@ descricoes = {
 	"obj_arroz_frango": "Refeição calórica para um bom almoço pós-apocalíptico.",
 	"obj_batata": "Repleta de amido, é disso que você precisa para ter energia!",
 	"obj_bolo_chocolate": "Um bolo molhadinho e chocolatudo.",
-	"obj_bolo_quatro_quartos": "Bolo de 4 ingredintes: manteiga, açúcar, ovo e farinha, portanto, 4 qautros.",
+	"obj_bolo_quatro_quartos": "Bolo de 4 ingredientes: manteiga, açúcar, ovo e farinha, portanto, 4 quartos.",
 	"obj_chucrute": "Refeição rica em vitamina C; cura de escorbuto.",
 	"obj_escondidinho": "Batata em volta encobrindo uma delícia de frango.",
 	"obj_ovo_mexido": "Um jeito único de fazer ovos.",
-	"obj_salada": "Uma saladinha leve com crotouns de pão de forma e frango em cubinhos.",
+	"obj_salada": "Uma saladinha leve com croutons de pão de forma e frango em cubinhos.",
 	"obj_cookie": "Quem não gosta de um bom cookie, não é mesmo?",
-	"obj_municao": "Utilizada em batalhas para abastacer armas de fogo.",
-	"obj_radio": "Utilizado para asssistir programas informativos no bunker.",
+	"obj_municao": "Utilizada em batalhas para abastecer armas de fogo.",
+	"obj_radio": "Utilizado para assistir programas informativos no bunker.",
 	"obj_pilha": "Sem ela, seu rádio para de funcionar em algum tempo, e você fica desatualizado.",
 	"obj_machado": "Dá certa quantidade de dano em batalhas.",
-	"obj_metralhadora": "Dá muito dano, mas somente se você tiver muniçõa; caso contrário, perderá sua utilizade rápido.",
+	"obj_metralhadora": "Dá muito dano, mas somente se você tiver munição; caso contrário, perderá sua utilidade rápido.",
 	"obj_picareta": "Dá menos dano que um machado.",
 	"obj_pistola": "Dá menos dano que uma metralhadora.",
 	"obj_antibiotico": "Livra de infecções bacterianas.",
-	"obj_aspirina": "Cura dores leves na capeça.",
-	"obj_curativo": "cura hemorragias e cortes.",
+	"obj_aspirina": "Cura dores leves na cabeça.",
+	"obj_curativo": "Cura hemorragias e cortes.",
 	"obj_baralho": "Bom para jogar em duplas.",
 	"obj_contador_geiger": "Use ele com frequência para descobrir se há vazamentos de radiação; não ter um por perto pode ser fatal!",
 	"obj_domino": "Bom para jogar em duplas.",
@@ -211,8 +214,8 @@ descricoes = {
 	"obj_cerveja": "Álcool em sua forma mais clássica!",
 	"obj_chocolate": "Açúcar em sua forma mais clássica!",
 	"obj_farinha": "Bom para fazer bolos e massas.",
-	"obj_frango": "Protéina em sua forma mais clássica!",
-	"obj_ovo": "O cinto de utilizadades da culinária!",
+	"obj_frango": "Proteína em sua forma mais clássica!",
+	"obj_ovo": "O cinto de utilidades da culinária!",
 	"obj_repolho": "Usado para fazer chucrute.",
 	"obj_inseticida": "Para matar baratas e outros insetos medonhos.",
 	"obj_ferramentas": "Conserta várias coisas no bunker. Não vá esquecer dela!",
@@ -221,8 +224,8 @@ descricoes = {
 	"obj_chave_fenda": "Para acessar as ventilações.",
 	"obj_fita_isolante": "Conserta quase tudo!",
 	"obj_espanador": "Para limpar locais empoeirados.",
-	"obj_meredith": "Meredith pode ser sua maior companheira nessa tragetória. Cuide bem dela.",
-	"obj_davi": "Seu filho! Podes interagir com ele e ele te ajudará em muitas tarefas."
+	"obj_meredith": "Meredith pode ser sua maior companheira nessa trajetória. Cuide bem dela.",
+	"obj_davi": "Seu filho! Você pode interagir com ele, e ele ajudará você em muitas tarefas."
 }
 
 fome = {

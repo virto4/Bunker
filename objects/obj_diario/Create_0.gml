@@ -28,11 +28,11 @@ paginas = {
 	mala: "Apareceu esta mala na frente do bunker... será que abro? A mala está do lado de fora, basta ir até a escada.",
 	capivara: "Tem alguém na porta... ",
 	barata: "Tem alguém na porta...",
-	leptospirose: "Tem ratos aqui no bunker; eles vem e vão pelas ventilações e ficam fazendo ruídos irrtantes de noite. Acho que eles me deixaram doente hoje: peguei leptospirose e mu sitno horrível. Preciso de antibióticos.",
+	leptospirose: "Tem ratos aqui no bunker; eles vem e vão pelas ventilações e ficam fazendo ruídos irritantes de noite. Acho que eles me deixaram doente hoje: peguei leptospirose e me sinto horrível. Preciso de antibióticos.",
 	freddie: "Tem alguém na porta...",
 	doenca_gata: "Meredith está doente. Não sei o que fazer. Será que dou algum remédio para ela? Pode ser uma boa ideia.",
-	rachaduras: "Durante a noite parte do concreto cedeu... Devo concertar antes que a radiação entre. Para isso, preciso da caixa de ferramentas.",
-	infiltracao: "Hoje de madrugada os canos romperam e vazaram água no piso. Tenho que abrir e concertar isso. Preciso da caixa de ferramentas.",
+	rachaduras: "Durante a noite parte do concreto cedeu... Devo consertar antes que a radiação entre. Para isso, preciso da caixa de ferramentas.",
+	infiltracao: "Hoje de madrugada os canos romperam e vazaram água no piso. Tenho que abrir e consertar isso. Preciso da caixa de ferramentas.",
 	cardume: "Tem alguém na porta...",
 	saque: "Tem alguém na porta...",
 	emma: "Tem alguém na porta...",
@@ -70,6 +70,9 @@ for (var i = 0; i < paginas.numero; i++) {
 }
 
 function amanhecer() {
+	if dia > 1 { //dias com evento escrevem por cima desta página
+		ds_list_replace(paginas_escritas, dia + 1, "Nada de mais hoje.")
+	}
 	switch dia {
 		case 1:
 			ds_list_replace(obj_diario.paginas_escritas, 0, obj_diario.paginas.atributos)

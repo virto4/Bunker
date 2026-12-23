@@ -25,6 +25,8 @@ if question {
 					vida_davi_original = obj_davi.atributos.saude
 				}
 				vida_roger_original = obj_personagem.atributos.saude
+				municoes_original = 0
+				morte_davi_aux = true
 				balas_metra_original = tiros_metra
 				balas_pistola_original = tiros_pistola
 				question = false
@@ -55,44 +57,17 @@ function recarrega(obj, arma) {
 		xis = 1524
 	}
 	if recarregar {
-		if arma == obj_pistola {
-			tiros_pistola = 10
-		} else if arma == obj_metralhadora {
-			tiros_metra = 8
-		}
 		if point_in_circle(mx, my, xis, 894, 38) {
 			draw_rectangle_color(mx + 50, my, mx + 60 + string_width(text) + 5, my + string_height(text) + 10 + 5, c_black, c_black, c_black, c_black, false)
 			draw_rectangle_color(mx + 50, my - 5, mx + 60 + string_width(text), my + string_height(text) + 10, #B28435, #B28435, #B28435, #B28435, false)
 			draw_text(mx + 60, my + 5, text)
-			if mouse_check_button_pressed(mb_left) {
-				if instance_exists(obj_municao) {
-					obj_municao.qtde_itens--
-					if obj_municao.qtde_itens <= 0 {
-						instance_destroy(obj_municao)
-						municoes_casa_original++
-					}
-				} else {
-					if obj_personagem.slot1 == obj_municao {
-						obj_personagem.slot1 = noone
-						municoes_casa_original++
-						variable_struct_set(obj_personagem.qtde_itens1, "obj_municao", variable_struct_get(obj_personagem.qtde_itens1, "obj_municao") - 1)
-					} else if obj_personagem.slot2 == obj_municao {
-						obj_personagem.slot2 = noone
-						municoes_casa_original++
-						variable_struct_set(obj_personagem.qtde_itens1, "obj_municao", variable_struct_get(obj_personagem.qtde_itens1, "obj_municao") - 1)
-					} else if obj_personagem.slot3 == obj_municao {
-						obj_personagem.slot3 = noone
-						municoes_casa_original++
-						variable_struct_set(obj_personagem.qtde_itens1, "obj_municao", variable_struct_get(obj_personagem.qtde_itens1, "obj_municao") - 1)
-					} else if obj_personagem.slot4 == obj_municao {
-						obj_personagem.slot4 = noone
-						municoes_casa_original++
-						variable_struct_set(obj_personagem.qtde_itens1, "obj_municao", variable_struct_get(obj_personagem.qtde_itens1, "obj_municao") - 1)
-					} else {
-						obj_personagem.slot5 = noone
-						municoes_casa_original++
-						variable_struct_set(obj_personagem.qtde_itens1, "obj_municao", variable_struct_get(obj_personagem.qtde_itens1, "obj_municao") - 1)
-					}
+			if mouse_check_button_pressed(mb_left) and gastar_item(obj_municao) { //cada munição enche um pente
+				municoes_original++
+				audio_play_sound(snd_recarregar, 1, false)
+				if arma == obj_pistola {
+					tiros_pistola = 10
+				} else if arma == obj_metralhadora {
+					tiros_metra = 8
 				}
 			}
 		}
@@ -143,7 +118,7 @@ if clicou and !derrotou {
 		}
 	}
 	
-	draw_rectangle_color(0, 0, 1920, 1080, #15404C, #002733, #00332E, #1A664F, false)
+	draw_sprite_ext(spr_fundo_batalha, 0, 0, 0, 4, 4, 0, c_white, 1)
 	draw_set_font(fnt_dialogos)
 	draw_set_color(c_black)
 	
@@ -156,13 +131,13 @@ if clicou and !derrotou {
 		draw_sprite_ext(inimigo.retrato, inimigo_subimage, 960, 540, 8, 8, 0, c_white, inimigo_piscar)
 	}
 	draw_sprite_ext(spr_retrato_borda, 0, 960, 540, 2, 2, 0, c_white, 1)
-	draw_text(960 - string_width(inimigo.nome) / 2, 540 + 256 + 10, inimigo.nome)
+	draw_text_color(960 - string_width(inimigo.nome) / 2, 540 + 256 + 10, inimigo.nome, #F3E6BE, #F3E6BE, #F3E6BE, #F3E6BE, 1)
 	
 	var mx = device_mouse_x_to_gui(0)
 	var my = device_mouse_y_to_gui(0)
 	
 	var humor = obj_personagem.atributos.humor
-	draw_text(x_roger - string_width("Roger") / 2, y_roger + 128 + 10, "Roger")
+	draw_text_color(x_roger - string_width("Roger") / 2, y_roger + 128 + 10, "Roger", #F3E6BE, #F3E6BE, #F3E6BE, #F3E6BE, 1)
 	draw_rectangle_color(x_roger - 128, y_roger - 128 - 30, x_roger + 128, y_roger - 128 - 10, c_black, c_black, c_black, c_black, false)
 	draw_rectangle_color(x_roger - 128 + 5, y_roger - 128 - 25,x_roger - 128 + 5 + largura_roger, y_roger - 128 - 15, c_red, c_red, c_red, c_red, false)
 	draw_sprite_ext(spr_retrato, 0, 172, 894, 1, 1, 0, c_white, 1)
@@ -354,7 +329,7 @@ if clicou and !derrotou {
 		draw_sprite_ext(spr_retrato, 0, 1742, 894, 1, 1, 0, c_white, 1)
 		draw_sprite_ext(retrato_davi, davi_subimage, x_davi, y_davi, 4, 4, 0, c_white, davi_piscar)
 		draw_sprite_ext(spr_retrato_borda, 0, x_davi, y_davi, 1, 1, 0, c_white, 1)
-		draw_text(1742 - string_width("Davi") / 2, 894 + 128 + 10, "Davi")
+		draw_text_color(1742 - string_width("Davi") / 2, 894 + 128 + 10, "Davi", #F3E6BE, #F3E6BE, #F3E6BE, #F3E6BE, 1)
 		draw_circle_color(1524, 894, 40, c_black, c_black, false)
 		draw_circle_color(1524, 894, 38, cor_circulo1, cor_circulo1, false)
 		
@@ -573,6 +548,8 @@ if clicou and !derrotou {
 		}
 	}
 	
+	desenhar_particulas()
+	
 	if inimigo.vida > 0 {
 		if batalha {
 			var ataque = 1
@@ -588,21 +565,16 @@ if clicou and !derrotou {
 					}
 					_y = y_roger
 					receptor = inimigo
-					ataque = sqrt(obj_personagem.atributos.forca * variable_struct_get(armas, object_get_name(arma_roger))) //média geometrica 
-					ataque = ataque / (ataque + 20) * 100
+					ataque = base_do_ataque(obj_personagem.atributos.forca, variable_struct_get(armas, object_get_name(arma_roger)), bonus_da_habilidade(habilidade_roger, arma_roger))
 					switch habilidade_roger {
 						case "Sniper":
 							if arma_roger == obj_metralhadora or arma_roger == obj_pistola {
-								ataque *= 1.3
 								mensagem = true
 								tempo = current_time / 1000 + 3
 								codigo = "Roger fuzila " + string(inimigo.nome) 
 							}
 							break
 						case "Ferramenteiro":
-							if arma_roger == obj_machado or arma_roger == obj_picareta {
-								ataque *= 1.3
-							}
 							mensagem = true
 							tempo = current_time / 1000 + 3
 							codigo = "Roger corta " + string(inimigo.nome) 
@@ -651,7 +623,7 @@ if clicou and !derrotou {
 							obj_personagem.mudou_humor = true
 							break
 						case "Curandeiro aprendiz":
-							obj_personagem.atributos.saude *= 1.33
+							obj_personagem.atributos.saude += 100 / 3
 							if obj_personagem.atributos.saude > 100 {
 								obj_personagem.atributos.saude = 100
 							}
@@ -678,8 +650,7 @@ if clicou and !derrotou {
 							atacou = false
 							break
 						case "Concentração":
-							ataque *= 1.2
-							obj_personagem.atributos.resistencia *= 1.2
+							concentrado_roger = true //defende melhor até o fim do turno
 							mensagem = true
 							tempo = current_time / 1000 + 3
 							codigo = "Roger foca para melhorar sua performance"
@@ -718,52 +689,29 @@ if clicou and !derrotou {
 							tiros_pistola--
 						}
 						
-						var sag = obj_personagem.atributos.sagacidade;
-
-						var chance_critico = clamp((sag - 30) / 5, 0, 25);
-						var chance_erro    = clamp((40 - sag) / 5, 0, 16);
-
-						var rolagem = irandom(99);
-						var critico = (rolagem < chance_critico);
-						var errou   = (!critico && rolagem > 99 - chance_erro);
-
- 						var ataque_final = 0
-						if errou {
-							ataque_final = 0
-							errou2 = true
-						} else if critico {
-							critico2 = true
-							ataque_final = random_range(0.9, 1.1) * (ataque * 0.8 + 5) * 1.6 * (1 - power(inimigo.resistencia / 100, 1.3))
-						} else {
-							ataque_final = random_range(0.9, 1.1) * (ataque * 0.8 + 5) * (1 - power(inimigo.resistencia / 100, 1.3))
-						}
-						ataque_final = round(lerp(ataque_final, random_range(ataque_final * 0.8, ataque_final * 1.2), 0.25))
-						inimigo.vida -= ataque_final
+						var golpe = calcular_golpe(ataque, obj_personagem.atributos.sagacidade, inimigo.resistencia)
+						errou2 = golpe.errou
+						critico2 = golpe.critico
+						inimigo.vida -= golpe.dano
 						obj = "inimigo"
-						dano = ataque_final
-						if habilidade_roger == "Concentração" {
-							obj_personagem.atributos.resistencia /= 1.2
-						}
+						dano = golpe.dano
+						efeito_golpe(x_inimigo, y_inimigo, golpe, arma_roger)
+					} else {
+						var cores_hab = (string_pos("Curandeiro", habilidade_roger) > 0) ? [ #4FD66A, #B8FFC4, #2E7F0E] : [ #7F1434, #B565D9, #E8C6FF]
+						soltar_particulas(x_roger, y_roger, cores_hab, 30, 7)
 					}
 				} else if sua_vez == 1 and instance_exists(obj_davi) {
 					sua_vez = 2
 					_y = y_davi
 					receptor = inimigo
-					ataque = sqrt(obj_personagem.atributos.forca * variable_struct_get(armas, object_get_name(arma_roger))) //média geometrica 
-					ataque = ataque / (ataque + 20) * 100
+					ataque = base_do_ataque(obj_davi.atributos.forca, variable_struct_get(armas, object_get_name(arma_davi)), bonus_da_habilidade(habilidade_davi, arma_davi))
 					switch habilidade_davi {
 						case "Sniper":
-							if arma_davi == obj_metralhadora or arma_davi == obj_pistola {
-								ataque *= 1.3
-							}
 							mensagem = true
 							tempo = current_time / 1000 + 3
 							codigo = "Davi fuzila " + string(inimigo.nome)
 							break
 						case "Ferramenteiro":
-							if arma_davi == obj_machado or arma_davi == obj_picareta {
-								ataque *= 1.3
-							}
 							mensagem = true
 							tempo = current_time / 1000 + 3
 							codigo = "Davi corta " + string(inimigo.nome)
@@ -812,7 +760,7 @@ if clicou and !derrotou {
 							retrato_davi = spr_davi_colerico
 							break
 						case "Curandeiro aprendiz":
-							obj_davi.atributos.saude *= 1.33
+							obj_davi.atributos.saude += 100 / 3
 							if obj_davi.atributos.saude > 100 {
 								obj_davi.atributos.saude = 100
 							}
@@ -839,8 +787,7 @@ if clicou and !derrotou {
 							retrato_davi = spr_davi_extasiado
 							break
 						case "Concentração":
-							ataque *= 1.2
-							obj_davi.atributos.resistencia *= 1.2
+							concentrado_davi = true //defende melhor até o fim do turno
 							mensagem = true
 							tempo = current_time / 1000 + 3
 							codigo = "Davi foca para melhorar suas habilidades"
@@ -878,91 +825,41 @@ if clicou and !derrotou {
 							tiros_pistola--
 						}
 						
-						var sag = obj_davi.atributos.sagacidade;
-
-						var chance_critico = clamp((sag - 30) / 5, 0, 25);
-						var chance_erro    = clamp((40 - sag) / 5, 0, 16);
-
-						var rolagem = irandom(99);
-						var critico = (rolagem < chance_critico);
-						var errou   = (!critico && rolagem > 99 - chance_erro);
-
- 						var ataque_final = 0
-						if errou {
-							ataque_final = 0
-							errou2 = true
-						} else if critico {
-							critico2 = true
-							ataque_final = random_range(0.9, 1.1) * (ataque * 0.8 + 5) * 1.6 * (1 - power(inimigo.resistencia / 100, 1.3))
-						} else {
-							ataque_final = random_range(0.9, 1.1) * (ataque * 0.8 + 5) * (1 - power(inimigo.resistencia / 100, 1.3))
-						}
-						ataque_final = round(lerp(ataque_final, random_range(ataque_final * 0.8, ataque_final * 1.2), 0.25))
-						inimigo.vida -= ataque_final
+						var golpe = calcular_golpe(ataque, obj_davi.atributos.sagacidade, inimigo.resistencia)
+						errou2 = golpe.errou
+						critico2 = golpe.critico
+						inimigo.vida -= golpe.dano
 						obj = "inimigo"
-						dano = ataque_final
-						if habilidade_davi == "Concentracao" {
-							obj_davi.atributos.resistencia /= 1.2
-						}
+						dano = golpe.dano
+						efeito_golpe(x_inimigo, y_inimigo, golpe, arma_davi)
+					} else {
+						var cores_hab = (string_pos("Curandeiro", habilidade_davi) > 0) ? [ #4FD66A, #B8FFC4, #2E7F0E] : [ #7F1434, #B565D9, #E8C6FF]
+						soltar_particulas(x_davi, y_davi, cores_hab, 30, 7)
 					}
 				} else {
 					audio_play_sound(snd_golpe_inimigo, 1, false)
-					ataque = 0
 					_y = y_inimigo
 					//vez do inimigo
-					
-					var sag = inimigo.sagacidade;
-					var chance_critico = clamp((sag - 30) / 5, 0, 25);
-					var chance_erro    = clamp((40 - sag) / 5, 0, 16);
-					var rolagem = irandom(99);
-					var critico = (rolagem < chance_critico);
-					var errou   = (!critico && rolagem > 99 - chance_erro)
-					var ataque_final = 0
-					var roger = false
-					if irandom(1) == 1 {
-						roger = true
+					ataque = base_do_inimigo(inimigo.forca)
+					var roger = !instance_exists(obj_davi) or irandom(1) == 1
+					var alvo = roger ? obj_personagem : obj_davi
+					var defesa_alvo = alvo.atributos.resistencia
+					if (roger and concentrado_roger) or (!roger and concentrado_davi) {
+						defesa_alvo *= 1.2
 					}
-					if !instance_exists(obj_davi) {
-						roger = true
-					}
-					if roger {
-						obj = "Roger"
-						receptor = obj_personagem
-						if errou {
-							ataque_final = 0
-							errou2 = true
-						} else if critico {
-							critico2 = true
-							ataque_final = random_range(0.9, 1.1) * (ataque * 0.8 + 5) * 1.6 * (1 - power(obj_personagem.atributos.resistencia / 100, 1.3))
-						} else {
-							ataque_final = random_range(0.9, 1.1) * (ataque * 0.8 + 5) * (1 - power(obj_personagem.atributos.resistencia / 100, 1.3))
-						}
-						ataque_final = round(lerp(ataque_final, random_range(ataque_final * 0.8, ataque_final * 1.2), 0.25))
-					
-						obj_personagem.atributos.saude -= ataque_final
-						mensagem = true
-						codigo = string(inimigo.nome) + " ataca Roger"
-						tempo = current_time / 1000 + 3
-					} else {
-						obj = "Davi"
-						receptor = obj_davi
-						if errou {
-							ataque_final = 0
-							errou2 = true
-						} else if critico {
-							critico2 = true
-							ataque_final = random_range(0.9, 1.1) * (ataque * 0.8 + 5) * 1.6 * (1 - power(obj_davi.atributos.resistencia / 100, 1.3))
-						} else {
-							ataque_final = random_range(0.9, 1.1) * (ataque * 0.8 + 5) * (1 - power(obj_davi.atributos.resistencia / 100, 1.3))
-						}
-						ataque_final = round(lerp(ataque_final, random_range(ataque_final * 0.8, ataque_final * 1.2), 0.25))
-					
-						obj_davi.atributos.saude -= ataque_final
-						mensagem = true
-						codigo = string(inimigo.nome) + " ataca Davi"
-						tempo = current_time / 1000 + 3
-					}		
-					dano = ataque_final
+					concentrado_roger = false
+					concentrado_davi = false
+					var golpe = calcular_golpe(ataque, inimigo.sagacidade, defesa_alvo)
+					errou2 = golpe.errou
+					critico2 = golpe.critico
+					receptor = alvo
+					alvo.atributos.saude -= golpe.dano
+					obj = roger ? "Roger" : "Davi"
+					efeito_golpe(roger ? x_roger : x_davi, roger ? y_roger : y_davi, golpe, noone)
+					mensagem = true
+					codigo = string(inimigo.nome) + " ataca " + obj
+					tempo = current_time / 1000 + 3
+					dano = golpe.dano
 					ataque_inimigo = true
 				}
 			}
@@ -1042,35 +939,46 @@ if clicou and !derrotou {
 		codigo = "Batalha concluída"
 		tempo = current_time / 1000 + 3
 		venceu = true
-		if mouse_check_button_pressed(mb_left) {
-			obj_conquistas.batalhas++
+		if !tocou_vitoria {
+			tocou_vitoria = true
+			audio_stop_sound(musicas[musica])
+			audio_play_sound(snd_musica_vitoria, 1, false)
+			soltar_particulas(x_inimigo, y_inimigo, [ #FFD24A, #E5CE72, #FFF3C4], 70, 13)
+			if instance_exists(obj_davi) and obj_personagem.atributos.humor == "EXTASIADO" and obj_davi.atributos.humor == "EXTASIADO" {
+				obj_conquistas.venceu_extasiados = true
+			}
+		}
+		if mouse_check_button_pressed(mb_left) and !escureceu2 {
 			escureceu2 = true
 			if !seguir {
+				obj_conquistas.batalhas++
+				obj_conquistas.salvar_conquistas()
 				if obj_personagem.atributos.saude < 100 {
 					curativo_roger = true
 				}
-				obj_personagem.atributos.forca = round(obj_personagem.atributos.forca * 1.09)
-				obj_personagem.atributos.resistencia = round(obj_personagem.atributos.resistencia * 1.09)
-				obj_personagem.atributos.sagacidade = round(obj_personagem.atributos.sagacidade * 1.09)
-				obj_personagem.atributos.fortuna = round(obj_personagem.atributos.fortuna * 1.09)
+				//os atributos base crescem 9%; o humor é só da batalha e não pode ser incorporado neles
+				with (obj_personagem) {
+					forca_padrao = min(100, round(forca_padrao * 1.09))
+					resistencia_padrao = min(100, round(resistencia_padrao * 1.09))
+					sagacidade_padrao = min(100, round(sagacidade_padrao * 1.09))
+					fortuna_padrao = min(100, round(fortuna_padrao * 1.09))
+					atributos.humor = humores[0]
+					mudou_humor = true
+				}
 				if instance_exists(obj_davi) {
 					if obj_davi.atributos.saude < 100 {
 						curativo_davi = true
 					}
-					obj_davi.atributos.forca = round(obj_davi.atributos.forca * 1.09)
-					obj_davi.atributos.resistencia = round(obj_davi.atributos.resistencia * 1.09)
-					obj_davi.atributos.sagacidade = round(obj_davi.atributos.sagacidade * 1.09)
-					obj_davi.atributos.fortuna = round(obj_davi.atributos.fortuna * 1.09)
-					obj_davi.forca_padrao = obj_davi.atributos.forca
-					obj_davi.fortuna_padrao = obj_davi.atributos.fortuna
-					obj_davi.resistencia_padrao = obj_davi.atributos.resistencia
-					obj_davi.sagacidade_padrao = obj_davi.atributos.sagacidade
+					with (obj_davi) {
+						forca_padrao = min(100, round(forca_padrao * 1.09))
+						resistencia_padrao = min(100, round(resistencia_padrao * 1.09))
+						sagacidade_padrao = min(100, round(sagacidade_padrao * 1.09))
+						fortuna_padrao = min(100, round(fortuna_padrao * 1.09))
+						atributos.humor = humores[0]
+						mudou_humor = true
+					}
 				}
-				obj_personagem.forca_padrao = obj_personagem.atributos.forca
-				obj_personagem.fortuna_padrao = obj_personagem.atributos.fortuna
-				obj_personagem.resistencia_padrao = obj_personagem.atributos.resistencia
-				obj_personagem.sagacidade_padrao = obj_personagem.atributos.sagacidade
-		
+				
 				seguir = true
 	
 				loots = []
@@ -1099,30 +1007,19 @@ if clicou and !derrotou {
 					if random(1) < variable_struct_get(probabilidades, struct_get_names(probabilidades)[i]) and loots_coletados <= qtde_loots {
 						loots_coletados++
 						array_push(loots, struct_get_names(probabilidades)[i])
-						var is_alimento = false
-						for (var j = 0; j < array_length(global.alimentos); j++) {
-							if object_get_name(global.alimentos[j]) == struct_get_names(probabilidades)[i] {
-								is_alimento = true
-							}
-						}
-						if is_alimento {
-							for (var j = 0; j < array_length(obj_freezer.quantidades); j++) {
-								if object_get_name(obj_freezer.quantidades[j][0]) == struct_get_names(probabilidades)[i] {
-									obj_freezer.quantidades[j][1]++
-								}
-							}
-						} else {
-							var object = asset_get_index(struct_get_names(probabilidades)[i]);
-							if !instance_exists(object) {
-								var pos = variable_struct_get(global.posicoes, object_get_name(object))
-								var ax = variable_struct_get(pos, "x")
-								var ay = variable_struct_get(pos, "y")
-								instance_create_layer(ax, ay, layer_get_id("Instances"), object, {})
-							} else {
-								object.qtde_itens += 1	
-							}
-						}
-						variable_struct_set(obj_personagem.qtde_itens1, struct_get_names(probabilidades)[i], variable_struct_get(obj_personagem.qtde_itens1, struct_get_names(probabilidades)[i]) + 1)
+						ganhar_item(asset_get_index(struct_get_names(probabilidades)[i]), 1)
+					}
+				}
+				//quem sai muito ferido sempre encontra um curativo; sem isso, uma doença logo depois da luta era morte certa
+				var feridos = obj_personagem.atributos.saude < 50 ? 1 : 0
+				if instance_exists(obj_davi) {
+					feridos += obj_davi.atributos.saude < 50 ? 1 : 0
+				}
+				var faltam_curativos = feridos - obj_personagem.qtde_itens1.obj_curativo
+				if faltam_curativos > 0 {
+					ganhar_item(obj_curativo, faltam_curativos)
+					repeat (faltam_curativos) {
+						array_push(loots, "obj_curativo")
 					}
 				}
 			}
@@ -1238,6 +1135,7 @@ if morte_davi and clicou {
 				cor_botao = #527F7F
 				if mouse_check_button_pressed(mb_left) {
 					etapa2_morte = true
+					davi_caiu_na_batalha()
 					instance_deactivate_object(obj_davi)
 					obj_personagem.ativada = false
 				}
@@ -1289,9 +1187,9 @@ if escureceu2 {
 		if alpha_morte < 1 {
 			alpha_morte += 0.05
 		} else {
-			if audio_is_playing(musicas[musica]) {
-				audio_stop_sound(musicas[musica])
-			}
+			audio_stop_sound(musicas[musica])
+			audio_stop_sound(snd_musica_vitoria)
+			enterrar_davi()
 			clicou = false
 			escureceu_aux = true
 		}
@@ -1319,11 +1217,7 @@ if escureceu3 {
 			global.tem_tela_aberta = false
 			clicou = false
 			escureceu_aux = true
-			if !obj_personagem.ativada {
-				ativada = true
-				instance_activate_object(obj_davi)
-				instance_destroy(obj_davi)
-			}
+			enterrar_davi()
 		}
 	} else {
 		if alpha_morte > 0 {
@@ -1376,7 +1270,11 @@ if instrucoes {
 		}
 		draw_rectangle_color(400, 100, 1800, 980, #7F5E25, #7F5E25, #7F5E25, #7F5E25, false)
 		draw_rectangle_color(405, 105, 1795, 975, #E5CE72, #E5CE72, #E5CE72, #E5CE72, false)
-		draw_text_ext(420, 120, escrita, 60, 1380)
+		draw_text_ext(420, 120, escrita, 50, 1360)
+		if esc_apertado() {
+			escrita = ""
+			etapa_instrucoes = true
+		}
 	} else if etapa_instrucoes {
 		if alpha_instrucoes > 0 {
 			alpha_instrucoes -= 0.05

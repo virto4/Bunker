@@ -100,7 +100,7 @@ if clicou {
 		draw_rectangle_colour(largura + 20, altura + 20, largura + 360, altura + 190, #7F5E25, #7F5E25, #7F5E25, #7F5E25, false)
 		draw_rectangle_colour(largura + 25, altura + 25, largura + 355, altura + 35 + string_height("A"), #E5CE72, #E5CE72, #E5CE72, #E5CE72, false)
 		draw_rectangle_colour(largura + 25, altura + string_height("A") + 40, largura + 355, altura + 185, #E5CE72, #E5CE72, #E5CE72, #E5CE72, false)
-		draw_text(largura + 30, altura + 30, "Salada Ceasar")
+		draw_text(largura + 30, altura + 30, "Salada Caesar")
 		ingredientes([[spr_alface, obj_alface], [spr_frango, obj_frango]])
 	}
 }

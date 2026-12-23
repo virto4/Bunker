@@ -10,6 +10,12 @@ var ty_nao = 800
 draw_set_font(fnt_alagard)
 
 if clicou {
+	if esc_apertado() {
+		tirar = true
+		clicou = false
+		global.tem_tela_aberta = false
+		exit
+	}
 	if point_in_rectangle(mx, my, sim[0][0], sim[0][1], sim[1][0], sim[1][1]) {
 		if !primeiro {
 			primeiro = true

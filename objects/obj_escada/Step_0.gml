@@ -138,7 +138,10 @@ if clicou and !derrotou {
 			mensagem_turno = false
 			pode_batalhar = false
 		}
-		if ((arma_davi == obj_pistola or arma_roger == obj_pistola) and tiros_pistola <= 0)
+		if instrucoes {
+				pode_batalhar = false
+			}
+			if ((arma_davi == obj_pistola or arma_roger == obj_pistola) and tiros_pistola <= 0)
 			or ((arma_davi == obj_metralhadora or arma_roger == obj_metralhadora) and tiros_metra <= 0) {
 			mensagem = true
 			codigo = "Sua arma não pode ser utilizada"

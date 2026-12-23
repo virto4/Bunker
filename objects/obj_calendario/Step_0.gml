@@ -6,7 +6,7 @@ if esc {
 	esc = false
 }
 if clicou {
-	if keyboard_check(vk_escape) {
+	if esc_apertado() {
 		esc = true
 	}
 	var width_sair = sprite_get_width(spr_voltar) / 2

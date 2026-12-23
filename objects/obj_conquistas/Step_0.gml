@@ -59,6 +59,14 @@ if batalhas >= 5 and !global.conquistas.conquista5 {
 	ds_list_add(global.lista_ganhos, {sprite: spr_estrela5_ganhou, tempo: 0, alpha: 0})
 	salvar_conquistas()
 }
+if instance_exists(obj_personagem) {
+	if obj_personagem.morte_meredith and !global.conquistas.conquista6 {
+		global.conquistas.conquista6 = true
+		ganhou_conquista = true
+		ds_list_add(global.lista_ganhos, {sprite: spr_estrela6_ganhou, tempo: 0, alpha: 0})
+		salvar_conquistas()
+	}
+}
 if room == rm_bunker and !global.conquistas.conquista7 {
 	if ds_list_find_index(global.itens_pegos, obj_davi) == -1 {
 		global.conquistas.conquista7 = true
@@ -87,7 +95,7 @@ if room_get_name(room) == "rm_bunker" and !global.conquistas.conquista9 {
 	ds_list_add(global.lista_ganhos, {sprite: spr_estrela9_ganhou, tempo: 0, alpha: 0})
 	salvar_conquistas()
 }
-if programas_assistidos == 4 and !global.conquistas.conquista10 {
+if programas_assistidos >= 4 and !global.conquistas.conquista10 {
 	global.conquistas.conquista10 = true
 	ganhou_conquista = true
 	ds_list_add(global.lista_ganhos, {sprite: spr_estrela10_ganhou, tempo: 0, alpha: 0})
@@ -110,16 +118,14 @@ if room == rm_bunker {
 	}
 }
 if room == rm_bunker and !global.conquistas.conquista13 {
-	if obj_escada.clicou and obj_personagem.atributos.humor == obj_personagem.humores[1] and instance_exists(obj_davi) and obj_escada.derrotou {
-		if obj_davi.atributos.humor = obj_davi.humores[1] {
-			global.conquistas.conquista13 = true
-			ganhou_conquista = true
-			ds_list_add(global.lista_ganhos, {sprite: spr_estrela13_ganhou, tempo: 0, alpha: 0})
-			salvar_conquistas()
-		}
+	if venceu_extasiados {
+		global.conquistas.conquista13 = true
+		ganhou_conquista = true
+		ds_list_add(global.lista_ganhos, {sprite: spr_estrela13_ganhou, tempo: 0, alpha: 0})
+		salvar_conquistas()
 	}
 }
-if conversou == 30 and !global.conquistas.conquista14 {
+if conversou >= 30 and !global.conquistas.conquista14 {
 	global.conquistas.conquista14 = true
 	ganhou_conquista = true
 	ds_list_add(global.lista_ganhos, {sprite: spr_estrela14_ganhou, tempo: 0, alpha: 0})

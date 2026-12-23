@@ -79,7 +79,7 @@ if room == rm_bunker and item_selecionado == obj_contador_geiger {
 		if distancia < 100 {
 			frame_geiger = 0
 		} else if distancia < 1000 {
-			frame_geiger = floor((distancia - 122) / 22) 
+			frame_geiger = clamp(floor((distancia - 122) / 22), 0, sprite_get_number(spr_interface_geiger) - 1)
 		} else {
 			frame_geiger = sprite_get_number(spr_interface_geiger) - 1
 		}
@@ -110,51 +110,13 @@ if question_chumbo {
 		draw_text_ext(210, 760, "Você deseja gastar uma unidade de Chumbo para eliminar esse vazamento de radiação?", 40, 1520)
 		if point_in_rectangle(mx, my, sim[0][0], sim[0][1], sim[1][0], sim[1][1]) {
 			if mouse_check_button_pressed(mb_left) {
-				variable_struct_set(qtde_itens1, "obj_chumbo", variable_struct_get(qtde_itens1, "obj_chumbo") - 1)
-				var slot_n = 0
-				switch slot_selecionado {
-					case 1:
-						slot_n = slot1_n
-						break
-					case 2: 
-						slot_n = slot2_n
-						break
-					case 3:
-						slot_n = slot3_n
-						break
-					case 4:
-						slot_n = slot4_n
-						break
-					case 5:
-						slot_n = slot5_n
-						break
-				}
-				
-				if slot1_n == slot_n {
-					slot1 = noone
-					slot1_novo = false
-				} 
-				if slot2_n == slot_n {
-					slot2 = noone
-					slot2_novo = false
-				} 
-				if slot3_n == slot_n {
-					slot3 = noone
-					slot3_novo = false
-				} 
-				if slot4_n == slot_n {
-					slot4 = noone
-					slot4_novo = false
-				} 
-				if slot5_n == slot_n {
-					slot5 = noone
-					slot5_novo = false
-				}
+				gastar_item_selecionado()
+				audio_play_sound(snd_concluido, 1, false)
 				tirar_chumbo = true
 				question_chumbo = false
 				novo = true
 				hoje_tem = false
-				if instance_exists(obj_davi) and ativada {
+				if davi_presente() {
 					obj_davi.doencas.Radiacao[0] = false
 					obj_davi.atributos.saude = 100
 				}
@@ -285,6 +247,7 @@ if morte_meredith {
 		if point_in_rectangle(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), xinicial - 5, yinicial - 5, xfinal + 5, yfinal + 5) {
 			cor_botao = #527F7F
 			if mouse_check_button_pressed(mb_left) {
+				audio_stop_sound(snd_marcha_funebre)
 				etapa2_morte = true
 				instance_destroy(obj_meredith)
 			}
@@ -306,7 +269,7 @@ if morte_meredith {
 		pode_tocar = false
 		cor_botao = c_white
 		obituario = true
-		for (m = 0; m < array_length(morreram); m++) {
+		for (var m = array_length(morreram) - 1; m >= 0; m--) {
 			if morreram[m] == obj_meredith {
 				array_delete(morreram, m, 1)
 			}
@@ -383,7 +346,7 @@ if morte_davi {
 		pode_tocar = false
 		cor_botao = c_white
 		obituario = true
-		for (m = 0; m < array_length(morreram); m++) {
+		for (var m = array_length(morreram) - 1; m >= 0; m--) {
 			if morreram[m] == obj_davi {
 				array_delete(morreram, m, 1)
 			}
@@ -393,7 +356,7 @@ if morte_davi {
 
 if ganhou_jogo {
 	global.tem_tela_aberta = true
-	audio_play_sound(snd_adagio, 1, false)
+	tocar_em_loop(snd_adagio)
 	draw_sprite_ext(spr_mudar_casa, 0, 0, 0, 1, 1, 0, c_white, alpha_final)
 	draw_sprite_ext(spr_dialogo, 0, 1920 / 2, 880, scale_final, scale_final, 0, c_white, 1)
 	if !escureceu_final {
@@ -483,8 +446,9 @@ if ganhou_jogo {
 				if point_in_rectangle(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), xinicial - 5, yinicial - 5, xfinal + 5, yfinal + 5) {
 					cor_botao = #527F7F
 					if mouse_check_button_pressed(mb_left) {
-						room_goto(rm_tela_inicial)
 						audio_stop_all()
+						ds_list_clear(global.itens_pegos)
+						room_goto(rm_tela_inicial)
 					}
 				} else {
 					cor_botao = c_white
@@ -507,7 +471,7 @@ if esc_instrucoes {
 
 if instrucoes {
 	draw_sprite_ext(spr_mudar_casa, 0, 0, 0, 1, 1, 0, c_white, 0.4)
-	if keyboard_check(vk_escape) {
+	if esc_apertado() {
 		esc_instrucoes = true
 	}
 	draw_sprite(spr_voltar, 0, 1800, 50)
@@ -698,6 +662,7 @@ if game_over {
 			cor_botao = #527F7F
 			if mouse_check_button_pressed(mb_left) {
 				audio_stop_all()
+				ds_list_clear(global.itens_pegos)
 				room_goto(rm_tela_inicial)
 			}
 		} else {
@@ -716,31 +681,8 @@ if game_over {
 		if point_in_rectangle(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), xinicial - 5, yinicial - 5, xfinal + 5, yfinal + 5) {
 			cor_botao2 = #527F7F
 			if mouse_check_button_pressed(mb_left) {
-				obj_escada.escureceu = true
-				if !ativada {
-					instance_activate_object(obj_davi)
-					ativada = true
-				}
-				if instance_exists(obj_davi) {
-					obj_davi.atributos.saude = obj_escada.vida_davi_original
-				}
-				atributos.saude = obj_escada.vida_roger_original
-				obj_escada.tiros_metra = obj_escada.balas_metra_original
-				obj_escada.tiros_pistola = obj_escada.balas_pistola_original
-				obj_escada.inimigo.vida = obj_escada.inimigo.total_vida
-				for (var i = 0; i < obj_escada.municoes_original; i++) {
-					if instance_exists(obj_municao) {
-						obj_municao.qtde_itens++
-					} else {
-					var objeto = variable_struct_get(global.posicoes, "obj_municao")
-						var xis = variable_struct_get(objeto, "x")
-						var ipsilon = variable_struct_get(objeto, "y")
-						instance_create_layer(xis, ipsilon, "Instances", obj_municao)
-					}
-						variable_struct_set(obj_personagem.qtde_itens1, "obj_municao", variable_struct_get(obj_personagem.qtde_itens1, "obj_municao") + 1)
-				}
+				obj_escada.preparar_revanche()
 				morrer_lutando = false
-				obj_escada.escureceu = true
 				audio_stop_sound(snd_marcha_funebre)			
 				game_over = false
 				msg_game_over = ""
@@ -802,13 +744,7 @@ if passagem_dia {
 					atributos.saude -= variable_struct_get(doencas, struct_get_names(doencas)[i])[2]
 				}
 			}
-			if obj_diario.dia < 16 {
-				atributos.sanidade -= 9
-			} else if obj_diario.dia < 32 {
-				atributos.sanidade -= 15
-			} else {
-				atributos.sanidade -= 21
-			}
+			atributos.sanidade -= perda_de_sanidade(obj_diario.dia)
 			if instance_exists(obj_davi) {
 				if ativada {
 					for (var i = 0; i < array_length(struct_get_names(obj_davi.doencas)); i++) {
@@ -820,13 +756,7 @@ if passagem_dia {
 					if obj_controlador_evento.evento_canos {
 						obj_davi.atributos.sede -= 25
 					}
-					if obj_diario.dia < 33 {
-						obj_davi.atributos.sanidade -= 9
-					} else if obj_diario.dia < 66 {
-						obj_davi.atributos.sanidade -= 15
-					} else {
-						obj_davi.atributos.sanidade -= 21
-					}
+					obj_davi.atributos.sanidade -= perda_de_sanidade(obj_diario.dia)
 				}
 			}
 		}
@@ -925,26 +855,65 @@ if pode_comecar and !tutorial and !game_over {
 
 if tutorial and room == rm_casa {
 	draw_sprite(spr_tutorial, 0, 128, 250)
+	var tut_passo = 7
 	if !coleta {
+		tut_passo = 1
 		tut_mensagem = "Clique com o botão esquerdo do mouse em algum item para coletá-lo."
 	} else if !informacao {
+		tut_passo = 2
 		tut_mensagem = "Clique com o botão direito do mouse em algum item para descobrir suas informações."
 	} else if !rolar_hotbar {
+		tut_passo = 3
 		tut_mensagem = "Utilize a rodinha do mouse para percorrer a hotbar."
 	} else if !porta {
-		tut_mensagem = "Clique com o botão esquerdo do mouse nas portas para abri-las"
+		tut_passo = 4
+		tut_mensagem = "Clique com o botão esquerdo do mouse nas portas para abri-las."
 	} else if !geladeira {
+		tut_passo = 5
 		tut_mensagem = "Clique com o botão esquerdo na geladeira (na parte superior direita da casa) para coletar comidas."
-	}else if !deposito {
-		tut_mensagem = "Clique com o botão esquerdo do mouse no bunker (estrutura cinza na parte de cima da casa) enquanto segura um item para enviá-lo ao bunker."
+	} else if !deposito {
+		tut_passo = 6
+		tut_mensagem = "Clique com o botão esquerdo do mouse no bunker (estrutura cinza na parte de cima da casa) enquanto segura um item para enviá-lo."
 	} else {
-		tut_mensagem = "Perfeito, seu tutorial foi conluido! Agora pode utilizar esse modo para construir sua estratégia mais facilmente e, quando estiver pronto, volte a tela inicial clicando em 'ESC' e hogue o modo normal."
+		tut_mensagem = "Modo livre: monte sua estratégia sem pressa. Quando estiver pronto, aperte ESC e volte à tela inicial para jogar de verdade."
+		if !fim_tutorial_perguntado and !global.tem_tela_aberta {
+			fim_tutorial_perguntado = true
+			pergunta_fim_tutorial = true
+			global.tem_tela_aberta = true
+		}
 	}
-	draw_set_font(fnt_dialogos)
-	draw_set_color(#7FFFF8)
-	var linhas = obj_conquistas.quebrar_texto(tut_mensagem, 1500)
-	for (var i = 0; i < array_length(linhas); i++) {
-		draw_text(370, 50 + 50 * i, linhas[i])
+	if !pergunta_fim_tutorial and !direita_coletavel and !geladeira_aberta() and !opcoes {
+		//caixa de diálogo no topo da tela, com a etapa atual na etiqueta
+		draw_sprite_ext(spr_dialogo, 0, 1080, 120, 4.2, 2.6, 0, c_white, 1)
+		draw_sprite_ext(spr_dialogo, 0, 620, 40, 1.1, 1, 0, c_white, 1)
+		draw_set_font(fnt_dialogos)
+		draw_set_color(c_black)
+		var tut_titulo = (tut_passo < 7) ? "Tutorial " + string(tut_passo) + "/6" : "Tutorial concluído"
+		draw_text(620 - string_width(tut_titulo) / 2, 40 - string_height(tut_titulo) / 2, tut_titulo)
+		draw_text_ext(450, 82, tut_mensagem, 40, 1260)
+	}
+}
+
+if pergunta_fim_tutorial {
+	draw_sprite_ext(spr_dialogo, 0, 960, 880, fim_tutorial_scale, fim_tutorial_scale, 0, c_white, 1)
+	if fim_tutorial_scale < 5 {
+		fim_tutorial_scale += 0.5
+	} else {
+		draw_set_font(fnt_dialogos)
+		draw_set_color(c_black)
+		draw_text_ext(220, 770, "Perfeito, você concluiu o tutorial! Quer jogar de verdade agora? (Se preferir, continue aqui treinando sua estratégia.)", 40, 1500)
+		var quer_jogar = botao_dialogo(300, 940, "Jogar de verdade")
+		var quer_treinar = botao_dialogo(1660 - string_width("Continuar treinando"), 940, "Continuar treinando")
+		if quer_jogar {
+			global.pular_pergunta_tutorial = true
+			pergunta_fim_tutorial = false
+			audio_stop_all()
+			room_goto(rm_casa) //recomeça a casa, agora valendo
+		} else if quer_treinar {
+			pergunta_fim_tutorial = false
+			global.tem_tela_aberta = false
+			fim_tutorial_scale = 0
+		}
 	}
 }
 
@@ -989,7 +958,11 @@ if tutorial_ask {
 		if tutorial_scale <= 0 and tut_alpha <= 0 {
 			global.tem_tela_aberta = false
 			tutorial_ask = false
-			pode_comecar = true
+			if tutorial or MODO_TESTE {
+				pode_comecar = true
+			} else {
+				iniciar_cena(falas_introducao, "comecar") //o relógio só começa depois da introdução
+			}
 		}
 	}
 }
@@ -1000,9 +973,9 @@ var _slotx3=960
 var _slotx4=1056
 var _slotx5=1152
 
-var desenha = true
+var desenha = !cena_ativa
 if room == rm_casa {
-	if desenha and (morreu_casa2 or sair_casa) {
+	if desenha and (morreu_casa2 or sair_casa or pergunta_fim_tutorial) {
 		desenha = false
 	}
 }
@@ -1219,10 +1192,12 @@ if mudar_bunker and room == rm_casa {
 	alpha2 += 0.05 
 } else if mudar_bunker and room == rm_bunker {
 	draw_sprite_ext(spr_mudar_casa, 0, 0, 0, 1, 1, 0, c_white, alpha2)
-	alpha2 -= 0.05
-} else if mudar_bunker and room == rm_bunker and alpha2 == 0 {
-	mudar_bunker = false
-	global.tem_tela_aberta = false
+	if !cena_ativa {
+		alpha2 -= 0.05
+	}
+	if alpha2 <= 0 {
+		mudar_bunker = false
+	}
 }
 
 if opcoes {
@@ -1278,7 +1253,7 @@ if alimento or remedio or beber_agua {
 		var largura = string_length(nome)
 		draw_set_font(fnt_dialogos)
 		draw_set_color(c_black)
-		draw_text(220, 800, "Você deseja dar a Roger " + nome + " ?")
+		draw_text(220, 800, "Você deseja dar a Roger " + nome + "?")
 		draw_set_font(fnt_dialogos)
 		draw_set_color(c_black)
 		if mouse_sim {
@@ -1446,6 +1421,42 @@ if usar1 {
 				usar1 = false
 				usar2 = true
 			}
+		}
+	}
+}
+
+if cena_ativa { //introdução e chegada ao Bunker; fica por último para cobrir tudo
+	draw_sprite_ext(spr_mudar_casa, 0, 0, 0, 1, 1, 0, c_white, 1)
+	var fala = cena_falas[cena_indice]
+	if cena_char < string_length(fala) {
+		cena_char += 0.6
+		tocar_em_loop(snd_dialogo_escrito)
+	} else {
+		audio_stop_sound(snd_dialogo_escrito)
+	}
+	draw_set_font(fnt_dialogos)
+	draw_set_color(c_white)
+	draw_text_ext(410, 440, string_copy(fala, 1, floor(cena_char)), 50, 1100)
+	draw_set_color(#8C8C8C)
+	draw_text(410, 960, "Clique para continuar")
+	draw_text(1510 - string_width("ESC para pular"), 960, "ESC para pular")
+	draw_text(960 - string_width("0/0") / 2, 960, string(cena_indice + 1) + "/" + string(array_length(cena_falas)))
+	if cena_clarao > 0 { //clarão da explosão
+		draw_set_alpha(cena_clarao)
+		draw_rectangle_color(0, 0, 1920, 1080, c_white, c_white, c_white, c_white, false)
+		draw_set_alpha(1)
+		cena_clarao -= 0.012
+	}
+	if esc_apertado() {
+		terminar_cena()
+	} else if mouse_check_button_pressed(mb_left) {
+		if cena_char < string_length(fala) {
+			cena_char = string_length(fala)
+		} else if cena_indice < array_length(cena_falas) - 1 {
+			cena_indice++
+			cena_char = 0
+		} else {
+			terminar_cena()
 		}
 	}
 }

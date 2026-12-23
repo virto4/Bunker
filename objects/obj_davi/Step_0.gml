@@ -21,7 +21,7 @@ if mudou_humor {
 		atributos.forca = forca_padrao + 20  
 		atributos.resistencia = resistencia_padrao - 20
 		atributos.sagacidade = sagacidade_padrao - 20
-		atributos.fortuna = fortuna_padrao - 20
+		atributos.fortuna = fortuna_padrao + 20
 	} else if atributos.humor == "APAVORADO" {
 		atributos.forca = forca_padrao + 20
 		atributos.resistencia = resistencia_padrao - 20
@@ -30,8 +30,8 @@ if mudou_humor {
 	} else if atributos.humor == "DEPRIMIDO" {
 		atributos.forca = forca_padrao - 20
 		atributos.resistencia = resistencia_padrao + 20
-		atributos.sagacidade = sagacidade_padrao - 20
-		atributos.fortuna = fortuna_padrao - 20 
+		atributos.sagacidade = sagacidade_padrao + 20
+		atributos.fortuna = fortuna_padrao - 20
 	} else if atributos.humor == "EXTASIADO" {
 		atributos.forca = forca_padrao + 20
 		atributos.resistencia = resistencia_padrao + 20
@@ -427,22 +427,14 @@ if !global.tem_tela_aberta and room == rm_bunker {
 
 if mouse_check_button_pressed(mb_left) and !global.tem_tela_aberta and room == rm_casa and point_distance(x, y, obj_personagem.x, obj_personagem.y) <= 100 {
 	if (point_in_rectangle(mouse_x, mouse_y, x - 30, y - 110, x + 30, y + 86)) {
-		switch obj_personagem.slot_selecionado {
-			case 1:
-				obj_personagem.slot1 = global.coletar_destruir(object_index, obj_personagem.item_selecionado)
-				break
-			case 2:
-				obj_personagem.slot2 = global.coletar_destruir(object_index, obj_personagem.item_selecionado)
-				break
-			case 3:
-				obj_personagem.slot3 = global.coletar_destruir(object_index, obj_personagem.item_selecionado)
-				break
-			case 4:
-				obj_personagem.slot4 = global.coletar_destruir(object_index, obj_personagem.item_selecionado)
-				break
-			case 5:
-				obj_personagem.slot5 = global.coletar_destruir(object_index, obj_personagem.item_selecionado)
-				break
+		//Davi ocupa os 5 slots; antes, com algum item na mão, esse item era perdido
+		if hotbar_vazia() {
+			audio_play_sound(snd_menu_in, 1, false)
+			var _slot = obj_personagem.slot_selecionado
+			variable_instance_set(obj_personagem.id, "slot" + string(_slot), global.coletar_destruir(object_index))
+			exit
+		} else {
+			avisar_sem_espaco()
 		}
 	}
 }
@@ -469,7 +461,8 @@ if (mouse_check_button_pressed(mb_left) and !global.tem_tela_aberta and room == 
 		if room == rm_bunker {
 			if obj_escada.curativo_davi {
 				if obj_personagem.item_selecionado == obj_curativo {
-					obj_escada.curativo_davi = false
+					remedio = true
+					global.tem_tela_aberta = true
 				}
 			}
 		}
@@ -526,7 +519,7 @@ if beber_agua and room == rm_bunker {
 				aumento_sede = 100 - atributos.sede
 				atributos.sede = 100
 			} else {
-				aumento_sede = valor_agua
+				aumento_sede = obj_personagem.valor_agua
 				atributos.sede += obj_personagem.valor_agua 
 			}
 			if obj_personagem.slot_selecionado == 1 {
@@ -649,7 +642,7 @@ if alimento and room == rm_bunker {
 				aumento_fome = variable_struct_get(global.fome, object_get_name(obj_personagem.item_selecionado)) - (atributos.fome - 100)
 				atributos.fome = 100
 			} else {
-				aumento_fome = variable_struct_get(global.fome, obj_personagem.item_selecionado)
+				aumento_fome = variable_struct_get(global.fome, object_get_name(obj_personagem.item_selecionado))
 			}
 			if obj_personagem.slot_selecionado == 1 {
 				obj_personagem.consumir(obj_personagem.slot1, obj_personagem.slot1_n, obj_personagem.slot1_novo)

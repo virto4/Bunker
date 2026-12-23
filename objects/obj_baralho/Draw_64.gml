@@ -97,7 +97,8 @@ if clicou and !jogou_hoje {
 					array_push(cartas_roger, carta_monte)
 					var aux = carta_monte
 					carta_monte = carta_monte_passada
-					carta_monte_passada = aux
+					carta_monte_passada = 0
+					carta_proibida = aux
 					comprar = true
 				}
 			}
@@ -143,11 +144,15 @@ if clicou and !jogou_hoje {
 	var xis = (1920 - 85 *  (array_length(cartas_roger) - 1) ) / 2
 	for (var i = 0; i < array_length(cartas_roger); i++) {
 		if comprar and !descartar and sua_vez and !venceu {
-			if point_in_rectangle(mx, my, xis + 85 * i - 37.5, 1000 - 60, xis + 85 * i + 37.5, 1000 + 60) and carta_monte_passada != cartas_roger[i] {
+			if point_in_rectangle(mx, my, xis + 85 * i - 37.5, 1000 - 60, xis + 85 * i + 37.5, 1000 + 60) and carta_proibida != cartas_roger[i] {
 				draw_rectangle_color(xis + 85 * i - 42.5 , 1000 - 65, xis + 85 * i + 42.5, 1000 + 65, c_white, c_white, c_white, c_white, false) 
 				if mouse_check_button_pressed(mb_left) {
 					audio_play_sound(snd_cartas, 1, false)
-					array_push(cartas_comprar, carta_monte_passada) //coloca a carta que nunca mais será utilizada no fundo da pilha de comprar, porque eu só preciso guardar as 2 primeiras cartasd a pilha
+					if is_array(carta_monte_passada) {
+						array_push(cartas_comprar, carta_monte_passada)
+					}
+					carta_proibida = 0
+					//coloca a carta que nunca mais será utilizada no fundo da pilha de comprar, porque eu só preciso guardar as 2 primeiras cartasd a pilha
 					carta_monte_passada = carta_monte
 					carta_monte = cartas_roger[i]
 					array_delete(cartas_roger, i, 1)

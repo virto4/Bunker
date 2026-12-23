@@ -15,9 +15,12 @@ if room == rm_bunker and !global.tem_tela_aberta {
 			hoje_tem = true
 			novo = false
 			doencas.Radiacao[0] = true
-			if instance_exists(obj_davi) and ativada {
+			if davi_presente() {
 				obj_davi.doencas.Radiacao[0] = true
 			}
+			//o diário dá uma pista de que há radiação no ar
+			var _pagina = ds_list_find_value(obj_diario.paginas_escritas, obj_diario.dia + 1)
+			ds_list_replace(obj_diario.paginas_escritas, obj_diario.dia + 1, _pagina + "\n\nAcordei com um gosto metálico na boca e a pele formigando... Deve ter radiação vazando. É melhor passar o contador Geiger pelo Bunker e tapar o buraco com chumbo, antes que nos mate.")
 		}
 	}
 	if item_selecionado == obj_contador_geiger {
@@ -69,10 +72,10 @@ if mudou_humor {
 		atributos.resistencia = resistencia_padrao
 	}
 	if atributos.humor == "COLÉRICO" {
-		atributos.forca = forca_padrao + 20  
+		atributos.forca = forca_padrao + 20
 		atributos.resistencia = resistencia_padrao - 20
 		atributos.sagacidade = sagacidade_padrao - 20
-		atributos.fortuna = fortuna_padrao - 20
+		atributos.fortuna = fortuna_padrao + 20
 	} else if atributos.humor == "APAVORADO" {
 		atributos.forca = forca_padrao + 20
 		atributos.resistencia = resistencia_padrao - 20
@@ -81,8 +84,8 @@ if mudou_humor {
 	} else if atributos.humor == "DEPRIMIDO" {
 		atributos.forca = forca_padrao - 20
 		atributos.resistencia = resistencia_padrao + 20
-		atributos.sagacidade = sagacidade_padrao - 20
-		atributos.fortuna = fortuna_padrao - 20 
+		atributos.sagacidade = sagacidade_padrao + 20
+		atributos.fortuna = fortuna_padrao - 20
 	} else if atributos.humor == "EXTASIADO" {
 		atributos.forca = forca_padrao + 20
 		atributos.resistencia = resistencia_padrao + 20
@@ -187,8 +190,7 @@ if (_esquerda or _direita or _cima or _baixo) and !global.tem_tela_aberta {
 	if lancar {
 		var part_x = random_range(-12, 12) + x
 		var part_y = random_range(-12, 12) + y + 60
-		var layer_id = layer_create(depth, "Particulas")
-		sistema = part_system_create_layer(layer_id, false)
+		part_system_depth(sistema, depth + 1)
 		part_particles_create(sistema, part_x, part_y, part_passos, 5);
 	}
 } else {
@@ -270,37 +272,14 @@ if pode_comecar and !opcoes and !global.tem_tela_aberta {
 		}
 	}
 	
-	if desenhar and instance_exists(item_segurado) {
-		if tempo == false {
-			tempo2 = current_time
-			tempo = true
-			item_segurado.image_alpha = 0
+	with (obj_coletavel) { //itens devolvidos reaparecem aos poucos; cada um cuida da própria transparência
+		if image_alpha < 1 {
+			image_alpha = min(1, image_alpha + 0.05)
 		}
-		if item_segurado.image_alpha == 1 {
-			desenhar = false
-			tempo = false
-		} else {
-			if current_time > tempo2 + 1 * delta_time / 1000000 {
-				item_segurado.image_alpha += 0.05
-				tempo2 = current_time
-			}
-		}
-	} else if desenhar2 {
-		if tempo == false {
-			tempo2 = current_time
-			tempo = true
-			item_segurado.image_alpha = 0
-		}
-		if item_segurado.image_alpha == 1 and !segunda_vez {
-			segunda_vez = true
-			item_segurado.image_alpha = 0
-		} else if item_segurado.image_alpha == 1 and segunda_vez {
-			tempo = false
-			desenhar2 = false
-			segunda_vez = false
-		} else if current_time > tempo2 + 1 * delta_time / 1000000 {
-				item_segurado.image_alpha += 0.1
-				tempo2 = current_time
+	}
+	if instance_exists(obj_davi) {
+		if obj_davi.image_alpha < 1 {
+			obj_davi.image_alpha = min(1, obj_davi.image_alpha + 0.05)
 		}
 	}
 	
@@ -332,7 +311,7 @@ if pode_comecar and !opcoes and !global.tem_tela_aberta {
 	}
 	if mudar_volume {
 		var _posicao = mx - (960 - 160)
-		var _volume = _posicao / 320
+		var _volume = clamp(_posicao / 320, 0, 1)
 		audio_master_gain(_volume)
 	}
 	
@@ -363,8 +342,9 @@ if pode_comecar and !opcoes and !global.tem_tela_aberta {
 	
 	if point_in_rectangle(mx, my, 960 - 65, 540 - 185, 960 + 65, 540 - 115) {
 		if mouse_check_button_pressed(mb_left) {
-			room_goto(rm_tela_inicial)
+			audio_stop_all()
 			ds_list_clear(global.itens_pegos)
+			room_goto(rm_tela_inicial)
 		}
 	}
 	
@@ -568,7 +548,9 @@ if alimento and room == rm_bunker {
 	}
 }
 
-if tutorial_ask {
+atualizar_musica()
+
+if tutorial_ask and !tut_saindo {
 	var mx = device_mouse_x_to_gui(0)
 	var my = device_mouse_y_to_gui(0)
 	if point_in_rectangle(mx, my, sim[0][0], sim[0][1], sim[1][0], sim[1][1]) {

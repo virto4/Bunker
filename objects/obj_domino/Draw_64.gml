@@ -112,13 +112,13 @@ if clicou and !jogou_hoje {
 			if mouse_check_button_pressed(mb_left) {
 				if prim == pecas_tela[i][0] or prim == pecas_tela[i][1] {
 					array_insert(pecas_mesa, 0, pecas_tela[i])
-					array_delete(pecas_tela, i, 1)
+					array_delete(pecas_jogador, index + i, 1)
 					vez_davi = true
 					tempo = current_time / 1000 + 3
 					pode_jogar = true
 				} else if ult == pecas_tela[i][0] or ult == pecas_tela[i][1] {
 					array_push(pecas_mesa, pecas_tela[i])
-					array_delete(pecas_tela, i, 1)
+					array_delete(pecas_jogador, index + i, 1)
 					vez_davi = true
 					tempo = current_time / 1000 + 3
 					pode_jogar = true
@@ -127,7 +127,12 @@ if clicou and !jogou_hoje {
 		}
 	}
 	
-	if array_length(pecas_tela) == 0 {
+	if travado {
+		draw_set_font(fnt_dialogos)
+		draw_set_color(c_white)
+		draw_text(960 - string_width(msg_fim) / 2, 700, msg_fim)
+	}
+	if array_length(pecas_jogador) == 0 {
 		var msg = "Você ganhou!"
 		pecas_mesa = []
 		draw_set_font(fnt_dialogos)
@@ -158,8 +163,8 @@ if clicou and !jogou_hoje {
 	draw_text(1510, 959 - string_height(text2) / 2, text2)
 	if point_in_rectangle(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), 1700, 935, x1, 983) {
 		cor1 = #061E33
-		if mouse_check_button_pressed(mb_left) and array_length(monte) > 0 and !vez_davi and !primeira_peca {
-			array_push(pecas_tela, monte[0])
+		if mouse_check_button_pressed(mb_left) and array_length(monte) > 0 and !vez_davi and !primeira_peca and !ganhou {
+			array_push(pecas_jogador, monte[0])
 			array_delete(monte, 0, 1)
 		}
 	} else {
@@ -167,7 +172,7 @@ if clicou and !jogou_hoje {
 	}
 	if point_in_rectangle(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), 1500, 935, x2, 983) {
 		cor2 = #053330
-		if mouse_check_button_pressed(mb_left) and !vez_davi and !primeira_peca {
+		if mouse_check_button_pressed(mb_left) and !vez_davi and !primeira_peca and !ganhou {
 			if !vez_davi {
 				vez_davi = true
 				tempo = current_time / 1000 + 3
@@ -178,22 +183,20 @@ if clicou and !jogou_hoje {
 	}
 	
 	if array_length(pecas_jogador) > 14 {
-		if pecas_jogador[0] != pecas_tela[0] {
+		if index > 0 {
 			draw_sprite(spr_voltar_diario, 0, (1920 - 70 * array_length(pecas_tela)) / 2 - 72 , 980)
 			if point_in_rectangle(mx, my, (1920 - 70 * array_length(pecas_tela)) / 2 - 144, 980 - 36, (1920 - 70 * array_length(pecas_tela)) / 2, 980 + 36) {
 				if mouse_check_button_pressed(mb_left) {
 					index--
-					array_copy(pecas_tela, 0, pecas_jogador, index, 14)
 				}
 			}
 		}
-		if pecas_jogador[array_length(pecas_jogador) - 1] != pecas_tela[array_length(pecas_tela) - 1] {
+		if index + 14 < array_length(pecas_jogador) {
 			var xavancar = 1920 - (1920 - 70 * array_length(pecas_tela)) / 2 
 			draw_sprite(spr_avancar_diario, 0, xavancar + 72, 980)
 			if point_in_rectangle(mx, my, xavancar, 980 - 36, xavancar + 144, 980 + 36) {
 				if mouse_check_button_pressed(mb_left) {
 					index++
-					array_copy(pecas_tela, 0, pecas_jogador, index, 14)
 				}
 			}
 		}
@@ -321,30 +324,13 @@ if clicou and !primeira_peca and !jogou_hoje {
 	draw_set_alpha(1)
 }
 
-if davi_pulou and !vez_davi {
-	if davi_pulou_comeco {
-		alpha2 += 0.05
-		if alpha2 == 1 {
-			davi_pulou_comeco = false
-			timer = current_time / 1000 + 3
-		}
-	}
-	if timer < current_time / 1000 {
-		davi_pulou_fim = true
-	}
-	if davi_pulou_fim {
-		alpha2 -= 0.05
-		if alpha2 == 0 {
-			davi_pulou_fim = false
-			davi_pulou = false
-		}
-	}
-	draw_set_alpha(alpha2)
+if clicou and davi_pulou and !ganhou {
 	draw_set_font(fnt_dialogos)
 	draw_set_color(c_white)
-	draw_text(100, 150, "Davi não encontrou peças jogáveis")
-	
+	draw_set_alpha(clamp((timer - current_time / 1000) * 2, 0, 1)) //some no final dos 3 segundos
+	draw_text(100, 200, "Davi não encontrou peças jogáveis")
 	draw_set_alpha(1)
-} else {
-	alpha2 = 0
+	if timer < current_time / 1000 {
+		davi_pulou = false
+	}
 }

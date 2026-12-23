@@ -11,11 +11,11 @@ if esc {
 	}
 }
 if clicou {
-	if keyboard_check(vk_escape) {
+	if esc_apertado() {
 		esc = true
 	}
 	global.tem_tela_aberta = true
-	audio_play_sound(snd_freezer_ronco, 1, true)
+	tocar_em_loop(snd_freezer_ronco)
 	var mx = device_mouse_x_to_gui(0)
 	var my = device_mouse_y_to_gui(0)
 	if mouse_check_button_pressed(mb_left) {

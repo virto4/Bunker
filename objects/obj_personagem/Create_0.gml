@@ -92,7 +92,7 @@ tempo_over4 = false
 aux3 = false
 cor_botao2 = c_white
 morrer_lutando = false
-datas_vazamento = [1, 15, 22, 37, 44]
+datas_vazamento = [12, 18, 25, 37, 44] //o primeiro só vem depois que dá tempo de conseguir chumbo
 posicoes_vazamento = [
 	 [1100, 300], [1300, 500], [250, 650], [250, 300], [700, 600]
 ]
@@ -121,18 +121,18 @@ doencas = {
 	Enxaqueca: [false, "Curada com aspirina.", 5],
 	Leptospirose: [false, "Curada com antibióticos.", 10],
 	Escorbuto: [false, "Curada com vitamina C (repolho tem muita vitamina C).", 10],
-	Disenteria: [false, "Curada com antibiótico.", 5],
-	Radiacao: [false, "Tem algum vazamento no Bunker. Concerte.", 10] 
+	Disenteria: [false, "Curada com antibiótico.", 10],
+	Radiacao: [false, "Tem algum vazamento no Bunker. Conserte.", 10] 
 }
 
 vermelho = false
 escrita = ""
 instrucoes_fala = {
 	Eventos: "Todo dia, alguma coisa nova acontece no Bunker. Esses acontecimentos são escritos no diário marrom no canto inferior esquerdo da sala. Virando as páginas do livro, você encontra instruções sobre o que fazer. Os eventos podem ser: reparos estruturais (problemas com a ventilação, infiltrações...), doenças (gripes, fraturas; resolvidas com remédios), inimigos (aparecem sempre na escada, que é a entrada do Bunker, e querem te matar ou saquear) e gerais (exploração do mapa, comerciantes...)",
-	Atributos: "Saúde: piora em batalhas ou doenças; curada por habilidades na batalha ou remédios no Bunker. Sanidade: piora a cada dia e deve ser reposta com alguma das seguintes atividades: ouvir rádio, conversar com Davi, conversar com a gata, jogar cartas ou dominó. Fome: você deve comer periodicamente. As comidas podem ser ingeridas sozinhas (algumas delas) ou devem ser cozinhadas, e, para isso, você deve adquirir a receita ao assistir o programa de rádio sobre cozinha; Sede: a sede não diminui no começo. Somente quando houver o evento dos canos que enferrujam é que você terá de repor os níveis de água dos personagens. Esses são os atributos principais. Há também os secundários: Força (dano causado), Reistência (limitação ao dano sofrido), Sagacidade (chance de crítico ou erro) e Fortuna (definição dos loots da batalha), que são utilizados na batalhas e podem ser alterados pelo Humor.",
-	"Dia a dia": "A cada dia que passa, você precisa realizar o seguinte ritual: abrir o diário para conferir os atributos na primeira página, e, em seguida, ver os eventos do dia e os que ainda não foram concluidos. Depois, resolva os eventos pendentes e controle os níveis dos atributos principais (Sede, Fome, Sanidade e Saúde) dos personagens para não morrer. Também é importante verificar vazamentos de radiação com o contador Geiger e repará-los com faixas de chumbo (eles aparecem regularmente e não dão sinais claros de sua presença até que seja tarde demais).",
-	Batalhas: "Numa batalha, você precisa decidir uma arma e uma habilidade para cada jogador. A arma auxilia o dano que será causado, sendo a seguinte a ordem de eficiência das armas: 1 - metralhadora; 2 - pistola; 3 - machado; 4 - picareta. 5 - punhos. Já as habilidades podem servir para: dar um ataque, podendo ser simples ou causar dano extra; se curar; alterar seu humor. As habilidades são desevolvidas ao assistir o programa de rádio sobre sobrevivência.",
-	Humor: "Extasiado: +força +resistência -sagacidade +fortuna); Deprimido: -força +resistência +sagacidade -fortuna; Apavorado: +força -resistência +sagacidade -fortuna; Colérico: +força - resistência -sagacidade +fortuna"
+	Atributos: "Saúde: piora em batalhas ou doenças; curada por habilidades na batalha ou remédios no Bunker. Sanidade: piora a cada dia e deve ser reposta com alguma das seguintes atividades: ouvir rádio, conversar com Davi, conversar com a gata, jogar cartas ou dominó. Fome: você deve comer periodicamente. As comidas podem ser ingeridas sozinhas (algumas delas) ou devem ser cozinhadas, e, para isso, você deve adquirir a receita ao assistir o programa de rádio sobre cozinha; Sede: a sede não diminui no começo. Somente quando houver o evento dos canos que enferrujam é que você terá de repor os níveis de água dos personagens. Esses são os atributos principais. Há também os secundários: Força (dano causado), Resistência (limitação ao dano sofrido), Sagacidade (chance de crítico ou erro) e Fortuna (definição dos loots da batalha), que são utilizados na batalhas e podem ser alterados pelo Humor.",
+	"Dia a dia": "A cada dia que passa, você precisa realizar o seguinte ritual: abrir o diário para conferir os atributos na primeira página, e, em seguida, ver os eventos do dia e os que ainda não foram concluídos. Depois, resolva os eventos pendentes e controle os níveis dos atributos principais (Sede, Fome, Sanidade e Saúde) dos personagens para não morrer. Também é importante verificar vazamentos de radiação com o contador Geiger e repará-los com faixas de chumbo (eles aparecem regularmente e não dão sinais claros de sua presença até que seja tarde demais).",
+	Batalhas: "Numa batalha, você precisa decidir uma arma e uma habilidade para cada jogador. A arma auxilia o dano que será causado, sendo a seguinte a ordem de eficiência das armas: 1 - metralhadora; 2 - pistola; 3 - machado; 4 - picareta. 5 - punhos. Já as habilidades podem servir para: dar um ataque, podendo ser simples ou causar dano extra; se curar; alterar seu humor. As habilidades são desenvolvidas ao assistir o programa de rádio sobre sobrevivência.",
+	Humor: "Extasiado: +força +resistência -sagacidade +fortuna; Deprimido: -força +resistência +sagacidade -fortuna; Apavorado: +força -resistência +sagacidade -fortuna; Colérico: +força - resistência -sagacidade +fortuna"
 }
 
 instrucoes = false
@@ -184,7 +184,7 @@ falas_secreto = [
 	"A sala estava uma bagunça; parecia saqueada e tomada por vândalos e pelo tempo. Mesmo assim, o conteúdo dela era muito interessante.",
 	"Arquivos, pastas, planos para algum evento importante. Em suma, a informação que os papéis confirmavam era insana: ",
 	"Os EUA haviam planejado o ataque da bomba que causou a reação em cadeia e destruiu a atmosfera; eles planejaram e executaram isso; construíram Bunkers pelo país todo para poderem salvar seu povo e bancar os bonzinhos.",
-	"De repente, passos ecoam pelo corredor. Mas você não os ouve. Está imerso nas informações descobertas e não repara quando figuras decentemente trajadas e nada amistosas olham pela porta, sacam armas e disparam, sem nem exitar.",
+	"De repente, passos ecoam pelo corredor. Mas você não os ouve. Está imerso nas informações descobertas e não repara quando figuras decentemente trajadas e nada amistosas olham pela porta, sacam armas e disparam, sem nem hesitar.",
 	"Você morre. Morre por ter descoberto a verdade. Morre, assim como todos que esse governo matou em nome da 'democracia', sempre favorecendo quem sempre foi favorito e exterminando seus opositores em práticas eugenistas.",
 	"Você é somente mais um. Ninguém se lembrará de você e de sua família. Tudo foi em vão. Agora, só nos resta esquecer dessa história. Ou seremos os próximos."
 ]
@@ -261,6 +261,70 @@ mudou_humor = false
 d = 1
 
 itens_iguais = ds_list_create()
+
+// cenas de texto (antes da coleta e na chegada ao Bunker)
+cena_ativa = false
+cena_falas = []
+cena_indice = 0
+cena_char = 0
+cena_acao = ""
+cena_clarao = 0
+
+falas_introducao = [
+	"16 de Julho de 1945, sul dos Estados Unidos. São 5h28 da manhã.",
+	"Roger Fields não dormiu. Ele nunca dorme quando o rádio dos conspiradores está ligado.",
+	"\"...confirmado. O teste é hoje. Se a reação escapar do controle, não vai sobrar atmosfera para contar a história...\"",
+	"Um sorriso torto aparece no rosto de Roger. Trinta anos sendo chamado de louco. Trinta anos estando certo.",
+	"O bunker está pronto. Os mantimentos, espalhados pela casa inteira. E Davi ainda dorme no quarto ao lado.",
+	"Você tem exatamente um minuto. Leve o que puder até o bunker."
+]
+
+function iniciar_cena(_falas, _acao) {
+	cena_ativa = true
+	cena_falas = _falas
+	cena_indice = 0
+	cena_char = 0
+	cena_acao = _acao
+	global.tem_tela_aberta = true
+}
+
+function terminar_cena() {
+	cena_ativa = false
+	audio_stop_sound(snd_dialogo_escrito)
+	mouse_clear(mb_left)
+	global.tem_tela_aberta = false
+	if cena_acao == "comecar" {
+		pode_comecar = true
+	}
+}
+
+pergunta_fim_tutorial = false //"quer jogar de verdade?"
+fim_tutorial_perguntado = false
+fim_tutorial_scale = 0
+
+function atualizar_musica() {
+	var _musica = noone
+	if room == rm_casa {
+		if tutorial {
+			_musica = snd_musica_tutorial
+		} else if pode_comecar and !game_over and !morreu_casa and !morreu_casa2 {
+			_musica = snd_musica_coleta
+		}
+	} else if room == rm_bunker {
+		if !(game_over or ganhou_jogo or morte_davi or morte_meredith or cena_ativa or obj_escada.clicou or obj_escada.final or audio_is_playing(snd_jazz)) {
+			_musica = snd_musica_bunker
+		}
+	}
+	var _musicas = [snd_musica_tutorial, snd_musica_coleta, snd_musica_bunker]
+	for (var _i = 0; _i < array_length(_musicas); _i++) {
+		if _musicas[_i] != _musica and audio_is_playing(_musicas[_i]) {
+			audio_stop_sound(_musicas[_i])
+		}
+	}
+	if _musica != noone {
+		tocar_em_loop(_musica)
+	}
+}
 
 mudar_bunker = 0
 alpha2 = 0
@@ -428,10 +492,22 @@ objeto = noone
 
 if room_get_name(room) == "rm_casa" {
 	tempo_decorrido = 0
-	tempo_espera = 0
+	tempo_espera = 60
 	tempo_escrito = tempo_espera - tempo_decorrido
-	tutorial_ask = true
 	global.tem_tela_aberta = true
+	ds_list_clear(global.itens_pegos) //partida nova, sem os itens da anterior
+	if instance_exists(obj_conquistas) {
+		obj_conquistas.programas_assistidos = 0
+	}
+	if MODO_TESTE {
+		itens_de_teste()
+	}
+	if global.pular_pergunta_tutorial {
+		global.pular_pergunta_tutorial = false
+		iniciar_cena(falas_introducao, "comecar")
+	} else {
+		tutorial_ask = true
+	}
 } else if room_get_name(room) == "rm_bunker" and ds_list_size(global.itens_pegos) > 0 {
 	for (i = 0; i < ds_list_size(global.itens_pegos); i++) {
 		switch (ds_list_find_value(global.itens_pegos, i)) {
@@ -582,6 +658,22 @@ if room_get_name(room) == "rm_casa" {
 }
 
 if room == rm_bunker {
+	if !MODO_TESTE {
+		var _chegada = ["Às 5h29 o céu ficou branco. Não houve som. Só depois, a terra inteira gemeu.",
+			"A escotilha se fechou um segundo antes de o vento arrancar o telhado da casa."]
+		if ds_list_find_index(global.itens_pegos, obj_davi) != -1 {
+			array_push(_chegada, "\"Pai... o que foi isso?\" Davi treme no escuro. Roger acende a lâmpada e não responde.")
+		} else {
+			array_push(_chegada, "Roger acende a lâmpada. A segunda cama está vazia. Ele evita olhar para ela.")
+		}
+		if ds_list_find_index(global.itens_pegos, obj_meredith) != -1 {
+			array_push(_chegada, "Meredith cheira cada canto do abrigo e se enrola no tapete, como se nada tivesse acontecido.")
+		}
+		array_push(_chegada, "Lá fora não existe mais nada. Aqui dentro, " + string(dias_bunker) + " dias. Sobreviva.")
+		cena_clarao = 1
+		audio_play_sound(snd_explosao, 1, false)
+		iniciar_cena(_chegada, "bunker")
+	}
 	if instance_exists(obj_davi) {
 		obj_davi.interagir = true
 	}
@@ -663,9 +755,8 @@ function casa(slot, slot_novo, slot_n) {
 					}
 				}
 			}
-			if !desenhar {
-				desenhar = true
-				item_segurado = slot
+			if instance_exists(slot) {
+				slot.image_alpha = 0 //reaparece aos poucos (Step)
 			}
 		} else {
 			if is_alimento and room == rm_bunker {
@@ -703,33 +794,11 @@ function casa(slot, slot_novo, slot_n) {
 			} else if room == rm_bunker {
 				slot.qtde_itens++
 			}
-			if !is_alimento and !is_ferramenta {
-				if !desenhar2 {
-					desenhar2 = true
-				}
-				item_segurado = slot
+			if !is_alimento and !is_ferramenta and instance_exists(slot) {
+				slot.image_alpha = 0
 			}
 		}
-		if slot1_n == slot_n {
-			slot1 = noone
-			slot1_novo = false
-		} 
-		if slot2_n == slot_n {
-			slot2 = noone
-			slot2_novo = false
-		} 
-		if slot3_n == slot_n {
-			slot3 = noone
-			slot3_novo = false
-		} 
-		if slot4_n == slot_n {
-			slot4 = noone
-			slot4_novo = false
-		} 
-		if slot5_n == slot_n {
-			slot5 = noone
-			slot5_novo = false
-		}
+		esvaziar_slots(slot_n)
 	}
 }
 
@@ -738,64 +807,32 @@ function consumir(slot, slotn, slotnovo) {
 		if !audio_is_playing(snd_menu_out) {
 			audio_play_sound(snd_menu_out, 1, false)
 		}
-		variable_struct_set(qtde_itens1, object_get_name(slot), variable_struct_get(qtde_itens1, object_get_name(slot)) - 1)
-		switch slot_selecionado {
-			case 1:
-				slot1 = noone
-				break
-			case 2:
-				slot2 = noone
-				break
-			case 3:
-				slot3 = noone
-				break
-			case 4:
-				slot4 = noone
-				break
-			case 5:
-				slot5 = noone
-				break
-		}
-		if slot1_n == slotn {
-			slot1 = noone
-			slot1_novo = false
-		} 
-		if slot2_n == slot2_n {
-			slot2 = noone
-			slot2_novo = false
-		} 
-		if slot3_n == slotn {
-			slot3 = noone
-			slot3_novo = false
-		} 
-		if slot4_n == slotn {
-			slot4 = noone
-			slot4_novo = false
-		} 
-		if slot5_n == slotn {
-			slot5 = noone
-			slot5_novo = false
-		}
+		gastar_item_selecionado()
 	}
+}
+
+function gastar_pilha() {
+	audio_play_sound(snd_recarregar, 1, false)
+	gastar_item_selecionado()
 }
 
 function passar_dia() {
 	obj_diario.dia += 1
-	obj_diario.amanhecer()
-	obj_controlador_evento.evento()
+	try {
+		obj_diario.amanhecer()
+		obj_controlador_evento.evento()
+	} catch (_erro) { //um evento com problema não pode derrubar a partida inteira
+		registrar_erro("Evento do dia " + string(obj_diario.dia), _erro)
+	}
 	if room == rm_bunker {
 		usou_hoje = false
-		if obj_controlador_evento.mala {
-			obj_controlador_evento.mudar_mala = true
-			obj_controlador_evento.mala_aux = true
-		}
 		if obj_controlador_evento.evento_baratas and obj_controlador_evento.morreu_inseticida < 5 {
 			if !instance_exists(obj_baratas) {
 				obj_controlador_evento.instanciou_baratas = false
 				obj_controlador_evento.morreu_inseticida = 0
 			} else {
 				obj_personagem.atributos.sanidade -= 10
-				if instance_exists(obj_davi) and obj_personagem.ativada {
+				if davi_presente() {
 					obj_davi.atributos.sanidade -= 10
 				}
 			}
@@ -805,14 +842,12 @@ function passar_dia() {
 			obj_controlador_evento.evento_baratas = false
 			obj_controlador_evento.barata_aux = false
 		}
-		if obj_controlador_evento.esperando_davi {
+		if obj_controlador_evento.esperando_davi { //volta na manhã seguinte
 			obj_controlador_evento.davi_coletou = true
 		}
-		if obj_controlador_evento.evento_hoje = "mala" {
-			obj_controlador_evento.mudar_mala = true
-		}
-		if obj_controlador_evento.evento_hoje == "coleta" and !obj_controlador_evento.esperando_davi {
-			obj_controlador_evento.mudar_coleta = true
+		if obj_controlador_evento.dias_gata_doente > 0 { //Meredith melhora sozinha em 4 dias
+			obj_controlador_evento.dias_gata_doente -= 1
+			obj_controlador_evento.remedio_gata = obj_controlador_evento.dias_gata_doente > 0
 		}
 	}
 	if instance_exists(obj_radio) {
@@ -836,7 +871,7 @@ function passar_dia() {
 	}
 }
 
-sistema = part_system_create()
+sistema = part_system_create() //um único sistema para todos os passos
 
 part_passos = part_type_create()
 

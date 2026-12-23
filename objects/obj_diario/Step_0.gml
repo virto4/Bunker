@@ -6,10 +6,8 @@ if esc {
 	global.tem_tela_aberta = false
 	esc = false
 }
-if keyboard_check_pressed(vk_escape) {
-	if clicou {
-		esc = true
-	}
+if clicou and esc_apertado() {
+	esc = true
 }
 
 if clicou {
@@ -53,7 +51,7 @@ var ty_sair = 50
 var mx = device_mouse_x_to_gui(0);
 var my = device_mouse_y_to_gui(0);
 
-if (mouse_check_button_pressed(mb_left)) {
+if clicou and mouse_check_button_pressed(mb_left) { //só com o diário aberto
     if (mx > tx_voltar - width_voltar && mx < tx_voltar + width_voltar &&
 		my > ty_voltar - height_voltar && my < ty_voltar + height_voltar) and pagina > 0 {
         pagina--
@@ -83,7 +81,7 @@ if (mouse_check_button_pressed(mb_left)) {
 	}
 }
 
-if mouse_check_button_pressed(mb_left) {
+if clicou and mouse_check_button_pressed(mb_left) {
 	if mx > tx_sair - width_sair && mx < tx_sair + width_sair && my > ty_sair - height_sair && my < ty_sair + height_sair {
 		clicou = false
 		global.tem_tela_aberta = false

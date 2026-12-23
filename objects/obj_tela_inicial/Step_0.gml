@@ -1,5 +1,22 @@
 /// @description Inserir descrição aqui
 // Você pode escrever seu código neste
+if carregando {
+	repeat (4) {
+		if sprite_atual < array_length(sprites_carregar) {
+			sprite_prefetch(sprites_carregar[sprite_atual])
+			sprite_atual++
+		}
+	}
+	if sprite_atual >= array_length(sprites_carregar) {
+		alpha_carregando -= 0.04
+		if alpha_carregando <= 0 {
+			carregando = false
+			global.carregou_jogo = true
+		}
+	}
+	exit
+}
+
 if room_get_name(room) == "rm_tela_inicial" {
 	if !em_transicao {
 		if mouse_x <= x_jogar + width / 2 and mouse_x >= x_jogar - width / 2 and mouse_y <= y_jogar + height / 2 and mouse_y >= y_jogar - height / 2 {
@@ -14,6 +31,7 @@ if room_get_name(room) == "rm_tela_inicial" {
 				audio_play_sound(snd_botao, 1, false)
 				em_transicao = true
 				mudar_jogo = true
+				audio_stop_sound(snd_musica_menu)
 				tempo = current_time
 			}
 		} else {

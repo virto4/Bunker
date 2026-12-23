@@ -8,7 +8,7 @@ if question {
 	} else if fala_scale >= 5 {
 		draw_set_font(fnt_dialogos)
 		draw_set_color(c_black)
-		draw_text_ext(210, 760, "Meredith está doente. Você gostaria de dar um remédio para ela? (Você não sabe se vai funcioanr ou não)", 30, 1520)
+		draw_text_ext(210, 760, "Meredith está doente. Você gostaria de dar um remédio para ela? (Você não sabe se vai funcionar ou não)", 30, 1520)
 		var mx = device_mouse_x_to_gui(0)
 		var my = device_mouse_y_to_gui(0)
 		if point_in_rectangle(mx, my, 280, 920, 320 + largura_sim, 960 + altura_sim) {
@@ -23,46 +23,7 @@ if question {
 				deu_remedio = true
 				question = false
 				etapa2 = true
-				variable_struct_set(obj_personagem.qtde_itens1, object_get_name(obj_personagem.item_selecionado), variable_struct_get(obj_personagem.qtde_itens1,  object_get_name(obj_personagem.item_selecionado)) - 1)
-				var slot = 0
-				switch obj_personagem.slot_selecionado {
-					case 1:
-						slot = obj_personagem.slot1_n
-						break
-					case 2:
-						slot = obj_personagem.slot2_n
-						break
-					case 3:
-						slot = obj_personagem.slot3_n
-						break
-					case 4:
-						slot = obj_personagem.slot4_n
-						break
-					case 5:
-						slot = obj_personagem.slot5_n
-						break
-				}
-				
-				if obj_personagem.slot1_n == slot {
-					obj_personagem.slot1 = noone
-					obj_personagem.slot1_novo = false
-				} 
-				if obj_personagem.slot2_n == slot {
-					obj_personagem.slot2 = noone
-					obj_personagem.slot2_novo = false
-				} 
-				if obj_personagem.slot3_n == slot {
-					obj_personagem.slot3 = noone
-					obj_personagem.slot3_novo = false
-				} 
-				if obj_personagem.slot4_n == slot {
-					obj_personagem.slot4 = noone
-					obj_personagem.slot4_novo = false
-				} 
-				if obj_personagem.slot5_n == slot {
-					obj_personagem.slot5 = noone
-					obj_personagem.slot5_novo = false
-				}
+				gastar_item_selecionado()
 			}
 		} else {
 			primeiro = false
@@ -89,16 +50,15 @@ if question {
 
 if !global.tem_tela_aberta {
 	if tem_fala {
-		if point_in_rectangle(mouse_x, mouse_y, x - 20, y - 20, x + 20, y + 20) {
+		if point_in_rectangle(mouse_x, mouse_y, x - 32, y - 32, x + 32, y + 32) {
 			variable_struct_set(obj_cursor.interagir, "meredith", true)
 			if mouse_check_button_pressed(mb_left) {
-				for (var i = 0; i < array_length(global.remedios); i++) {
-					if obj_personagem.item_selecionado == global.remedios[i] {
-						question = true
-					}
+				if obj_controlador_evento.remedio_gata and !deu_remedio and array_contains(global.remedios, obj_personagem.item_selecionado) {
+					question = true
 				}
 				if !question {
 					etapa = true
+					msg = obj_controlador_evento.remedio_gata ? "Miau... (Meredith está abatida e com o focinho quente. Você poderia segurar um remédio e clicar nela, mas remédio de gente pode não fazer bem a um gato. Talvez ela melhore sozinha em alguns dias.)" : "Miau, miau."
 					tempo_fala = current_time + type_speed
 					global.tem_tela_aberta = true
 				}
@@ -146,12 +106,7 @@ if tem_fala {
 			if char_index < string_length(msg) {
 				char_index = string_length(msg)
 			} else {
-				if instance_exists(obj_davi) {
-					obj_davi.sao = true
-					obj_davi.aumento_sanidade = 5
-				}
-				obj_personagem.sao = true
-				obj_personagem.aumento_sanidade = 5
+				dar_sanidade(5)
 				variable_struct_set(obj_cursor.interagir, "meredith", false)
 				tem_fala = false
 				mostrar = false

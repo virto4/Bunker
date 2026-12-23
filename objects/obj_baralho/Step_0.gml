@@ -13,49 +13,35 @@ if instance_exists(obj_davi) and obj_personagem.ativada {
 if clicou and !jogou_hoje {
 	global.tem_tela_aberta = true
 	
-	var width_sair = sprite_get_width(spr_voltar) / 2
-	var height_sair = sprite_get_height(spr_voltar) / 2 
-	var tx_sair = 1800
-	var ty_sair = 50
-
-	var mx = device_mouse_x_to_gui(0);
-	var my = device_mouse_y_to_gui(0);
-	
-	if mouse_check_button_pressed(mb_left) {
-		if mx > tx_sair - width_sair && mx < tx_sair + width_sair &&
-		my > ty_sair - height_sair && my < ty_sair + height_sair {
-			if venceu {
-				if instance_exists(obj_davi) {
-					obj_davi.sao = true
-					obj_davi.aumento_sanidade = 10
-				}
-				obj_personagem.sao = true
-				obj_personagem.aumento_sanidade = 10
-				jogou_hoje = true
-			}
-			clicou = false
-			global.tem_tela_aberta = false
-			sua_vez = true
-			timer = 0
-			a = false
-			b = false
-			c = false
-			d = false
-			timer2 = 0
-			davi_monte = false
-			davi_descarte = false
-			carta_descarte = 0
-			carta_aux = 0
-			vermelho = []
-			grupos_roger = []
-			grupos_davi = []
-			venceu = false
-			carta_monte = 0
-			carta_monte_passada = 0
-			comprar = false
-			descartar = false
-			audio_stop_sound(snd_jazz)
+	if clicou_voltar(1800, 50) or esc_apertado() {
+		if venceu {
+			dar_sanidade(10)
+			jogou_hoje = true
 		}
+		clicou = false
+		global.tem_tela_aberta = false
+		sua_vez = true
+		timer = 0
+		a = false
+		b = false
+		c = false
+		d = false
+		timer2 = 0
+		davi_monte = false
+		davi_descarte = false
+		carta_descarte = 0
+		carta_aux = 0
+		vermelho = []
+		grupos_roger = []
+		grupos_davi = []
+		venceu = false
+		carta_monte = 0
+		carta_monte_passada = 0
+		comprar = false
+		descartar = false
+		carta_proibida = 0
+		audio_stop_sound(snd_jazz)
+		exit
 	}
 	if comecou {
 		comecou = false
@@ -151,7 +137,7 @@ if clicou and !jogou_hoje {
 			if !b {
 				carta_aux = carta_monte
 				carta_monte = carta_monte_passada
-				carta_monte_passada = carta_aux
+				carta_monte_passada = 0 //a carta foi para a mão de Davi
 				b = true
 			}
 			if !a {
@@ -161,10 +147,12 @@ if clicou and !jogou_hoje {
 			}
 			if a and timer < current_time / 1000 {
 				var index = 0
-				if carta_aux == cartas_davi[0] {
+				if carta_aux == cartas_davi[0] and array_length(cartas_davi) > 1 {
 					index = 1
 				}
-				array_push(cartas_comprar, carta_monte_passada) 
+				if is_array(carta_monte_passada) {
+					array_push(cartas_comprar, carta_monte_passada)
+				}
 				carta_monte_passada = carta_monte
 				carta_monte = cartas_davi[index]
 				array_delete(cartas_davi, index, 1)
@@ -188,7 +176,9 @@ if clicou and !jogou_hoje {
 				msg = "Davi compra do monte"
 			}
 			if a and timer < current_time / 1000 {
-				array_push(cartas_comprar, carta_monte) 
+				if is_array(carta_monte_passada) {
+					array_push(cartas_comprar, carta_monte_passada)
+				}
 				carta_monte_passada = carta_monte
 				carta_monte = cartas_davi[0]
 				array_delete(cartas_davi, 0, 1)
