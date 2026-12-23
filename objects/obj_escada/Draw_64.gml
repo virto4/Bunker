@@ -38,48 +38,6 @@ if question {
 	}
 }
 
-function recarrega(obj, arma) {
-	var mx = device_mouse_x_to_gui(0)
-	var my = device_mouse_y_to_gui(0)
-	
-	var text = "Sua arma precisa ser recarregada; clique nela para fazer isso"
-	var text2 = "Você está sem munições"
-	var recarregar = false
-	if obj_personagem.qtde_itens1.obj_municao > 0 {
-		recarregar = true
-	}
-	
-	var xis = 0
-	
-	if obj == obj_personagem {
-		xis = 390
-	} else if obj == obj_davi {
-		xis = 1524
-	}
-	if recarregar {
-		if point_in_circle(mx, my, xis, 894, 38) {
-			draw_rectangle_color(mx + 50, my, mx + 60 + string_width(text) + 5, my + string_height(text) + 10 + 5, c_black, c_black, c_black, c_black, false)
-			draw_rectangle_color(mx + 50, my - 5, mx + 60 + string_width(text), my + string_height(text) + 10, #B28435, #B28435, #B28435, #B28435, false)
-			draw_text(mx + 60, my + 5, text)
-			if mouse_check_button_pressed(mb_left) and gastar_item(obj_municao) { //cada munição enche um pente
-				municoes_original++
-				audio_play_sound(snd_recarregar, 1, false)
-				if arma == obj_pistola {
-					tiros_pistola = 10
-				} else if arma == obj_metralhadora {
-					tiros_metra = 8
-				}
-			}
-		}
-	} else {
-		if point_in_circle(mx, my, xis, 894, 38) {
-			draw_rectangle_color(mx + 50, my, mx + 60 + string_width(text2) + 5, my + string_height(text2) + 10 + 5, c_black, c_black, c_black, c_black, false)
-			draw_rectangle_color(mx + 50, my - 5, mx + 60 + string_width(text2), my + string_height(text2) + 10, #B28435, #B28435, #B28435, #B28435, false)
-			draw_text(mx + 60, my + 5, text2)
-		}
-	}
-}
-
 if clicou and !derrotou {
 	if !batalha {
 		if !vermelho {
@@ -94,29 +52,15 @@ if clicou and !derrotou {
 			}
 		}
 	}
-	if tempo_subimage < current_time / 1000 {
-		tempo_subimage = current_time / 1000 + 0.2
-		 if inimigo.vida > 0 {
-	        // Inimigo vivo - animação cíclica normal
-	        inimigo_subimage++
-	        if inimigo_subimage > sprite_get_number(inimigo.retrato) - 1 {
-	            inimigo_subimage = 0
-	        }
-	    } else {
-			morte_subimage++
-			if morte_subimage > sprite_get_number(inimigo.morte) - 1 {
-				morte_subimage = sprite_get_number(inimigo.morte) - 1
-			}
-	    }
-		davi_subimage++
-		roger_subimage++
-		if davi_subimage > sprite_get_number(retrato_davi) - 1 {
-			davi_subimage = 0
-		}
-		if roger_subimage > sprite_get_number(retrato_roger) - 1 {
-			roger_subimage = 0
-		}
+	//cada retrato anima na velocidade do próprio sprite
+	if inimigo.vida > 0 {
+		inimigo_subimage = quadro_animacao(inimigo.retrato, (inimigo.retrato == spr_barata or inimigo.retrato == spr_cardume) ? 0 : 0.8)
+		morte_inicio = current_time
+	} else {
+		morte_subimage = min(floor((current_time - morte_inicio) / 1000 * sprite_get_speed(inimigo.morte)), sprite_get_number(inimigo.morte) - 1)
 	}
+	roger_subimage = quadro_animacao(retrato_roger, 1.6)
+	davi_subimage = quadro_animacao(retrato_davi, 2.1) //pausa diferente, para os dois não piscarem juntos
 	
 	draw_sprite_ext(spr_fundo_batalha, 0, 0, 0, 2, 2, 0, c_white, 1)
 	draw_set_font(fnt_dialogos)
@@ -160,62 +104,7 @@ if clicou and !derrotou {
 	draw_line_width(x_roger - 128, novo_y_roger - 95, x_roger + 128, novo_y_roger - 95, 5)
 	draw_text(x_roger - 128 + (256 - string_width(habilidade_roger)) / 2, novo_y_roger - 20 - string_height(habilidade_roger), habilidade_roger)
 	
-	var x_scale = 1
-	var y_scale = 1
 	var maior = 1
-	if hab_roger and !batalha {
-		for (var i = 0; i < array_length(obj_personagem.habilidades_adquiridas); i++) {
-			var nome = obj_personagem.habilidades_adquiridas[i][0]
-			var descricao = obj_personagem.habilidades_adquiridas[i][1]
-			var c = false
-			if nome == "Curandeiro mestre" and mestre_tempo1 {
-				c = true
-				cor_unidade = #26434C
-			} 
-			if nome == "Golpe da morte" and golpe_morte_tempo1 {
-				c = true
-				cor_unidade = #26434C
-			}
-			
-			if !c {
-				if point_in_rectangle(mx, my, x_roger - 128 - 5, novo_y_roger - 180 - 40 - i * 45 - 5, x_roger + 10 + string_width(nome) + 4, novo_y_roger - 180 - i * 45 + 5) { 
-					cor_unidade = #335A66
-				} else {
-					cor_unidade = #43717F
-				}
-			}
-			draw_rectangle_color(x_roger - 128 - 5, novo_y_roger - 180 - 40 - i * 45 - 5, x_roger + 10 + string_width(nome) + 4, novo_y_roger - 180 - i * 45 + 5, c_black, c_black, c_black, c_black, false )
-			draw_rectangle_color(x_roger - 128, novo_y_roger - 180 - 40 - i * 45, x_roger + 10 + string_width(nome), novo_y_roger - 180 - i * 45, cor_unidade, cor_unidade, cor_unidade, cor_unidade, false )
-			draw_text(x_roger - 100, novo_y_roger - 180 - 40 - i * 45, nome)
-			if point_in_rectangle(mx, my, x_roger - 128 - 5, novo_y_roger - 180 - 40 - i * 45, x_roger + 10 + string_width(nome) + 4, novo_y_roger - 180 - i * 45) {
-				if !aaa {
-					i_selecionado = i
-					i_selecionado_novo = i
-					aaa = true
-				} 
-				i_selecionado = i
-				if i_selecionado != i_selecionado_novo {
-					i_selecionado_novo = i_selecionado
-					audio_play_sound(snd_menu_mouse, 1, false)
-				}
-		
-				draw_rectangle_color(mx + 50, my, mx + 60 + string_width(descricao) + 5, my + string_height(descricao) + 10 + 5, c_black, c_black, c_black, c_black, false)
-				draw_rectangle_color(mx + 50, my - 5, mx + 60 + string_width(descricao), my + string_height(descricao) + 10, #B28435, #B28435, #B28435, #B28435, false)
-				draw_text(mx + 60, my + 5, descricao)
-				if mouse_check_button_pressed(mb_left) and !c {
-					audio_play_sound(snd_menu_in, 1, false)
-					habilidade_roger = nome
-					hab_roger = false
-				}
-			} else if !aux {
-				if mouse_check_button_pressed(mb_left) {
-					audio_play_sound(snd_menu_out, 1, false)
-					aaa = false
-					hab_roger = false
-				}
-			}
-		}
-	}
 	
 	largura_pistola = 70 * tiros_pistola / 10
 	largura_metra = 70 * tiros_metra / 8
@@ -224,93 +113,22 @@ if clicou and !derrotou {
 	if arma_roger == obj_pistola {
 		draw_rectangle_color(390 - 40, 894 + 40, 390 + 40, 894 + 65, c_black, c_black, c_black, c_black, false )
 		draw_rectangle_color(390 - 40 + 5, 894 + 45, 390 - 35 + largura_pistola, 894 + 60, #2E7F0E, #2E7F0E, #2E7F0E, #2E7F0E, false )
-		if tiros_pistola == 0 {
-			recarrega(obj_personagem, obj_pistola)
-		}
 	}
 	if arma_davi == obj_pistola {
 		draw_rectangle_color(1524 - 40, 894 + 40, 1524 + 40, 894 + 65, c_black, c_black, c_black, c_black, false )
 		draw_rectangle_color(1524 - 40 + 5, 894 + 45, 1524 - 35 + largura_pistola, 894 + 60, #2E7F0E, #2E7F0E, #2E7F0E, #2E7F0E, false )
-		if tiros_pistola == 0 {
-			recarrega(obj_davi, obj_pistola)
-		}
 	}
 	if arma_roger == obj_metralhadora {
 		draw_rectangle_color(390 - 40, 894 + 40, 390 + 40, 894 + 65, c_black, c_black, c_black, c_black, false )
 		draw_rectangle_color(390 - 40 + 5, 894 + 45, 390 - 35 + largura_metra, 894 + 60, #2E7F0E, #2E7F0E, #2E7F0E, #2E7F0E, false )
-		if tiros_metra == 0 {
-			recarrega(obj_personagem, obj_metralhadora)
-		}
 	}
 	if arma_davi == obj_metralhadora {
 		draw_rectangle_color(1524 - 40, 894 + 40, 1524 + 40, 894 + 65, c_black, c_black, c_black, c_black, false )
 		draw_rectangle_color(1524 - 40 + 5, 894 + 45, 1524 - 35 + largura_metra, 894 + 60, #2E7F0E, #2E7F0E, #2E7F0E, #2E7F0E, false )
-		if tiros_metra == 0 {
-			recarrega(obj_davi, obj_metralhadora)
-		}	
 	}
 	
 	if selecionar_arma_roger and !batalha {
-		for (var i = 0; i <= array_length(obj_personagem.armas_pegas); i++) {
-			if i < array_length(obj_personagem.armas_pegas) {
-				if obj_personagem.armas_pegas[i] == arma_davi or obj_personagem.armas_pegas[i] == arma_roger {
-					continue
-				}
-			}
-			var width = 0
-			var heigth = 0
-			if i < array_length(obj_personagem.armas_pegas) {
-				width = sprite_get_width(object_get_sprite(obj_personagem.armas_pegas[i]))
-				heigth = sprite_get_height(object_get_sprite(obj_personagem.armas_pegas[i]))
-			} else {
-				width = sprite_get_width(object_get_sprite(obj_punhos))
-				heigth = sprite_get_height(object_get_sprite(obj_punhos))
-			}
-			maior = width
-			if width < heigth {
-				maior = heigth
-			}
-			if point_in_circle(mx, my, 390 + arma_x_roger * 80, 894, 40) { //davi
-				if !bbb {
-					i_selecionadob = i
-					i_selecionado_novob = i
-					bbb = true
-				} 
-				i_selecionadob = i
-				if i_selecionadob != i_selecionado_novob {
-					i_selecionado_novob = i_selecionadob
-					audio_play_sound(snd_menu_mouse, 1, false)
-				}
-				if mouse_check_button_pressed(mb_left) {
-					audio_play_sound(snd_menu_in, 1, false)
-					if i < array_length(obj_personagem.armas_pegas) {
-						arma_roger = obj_personagem.armas_pegas[i]
-					} else {
-						arma_roger = obj_punhos
-					}
-					selecionar_arma_roger = false
-					break
-				}
-			} else if !aux {
-				if mouse_check_button_pressed(mb_left) {
-					audio_play_sound(snd_menu_out, 1, false)
-					selecionar_arma_roger = false
-				}
-			}
-			if point_in_circle(mx, my, 390 + arma_x_roger * 80, 894, 40) {
-				cor_circulo = #649910
-			} else {
-				cor_circulo = #2E7F0E
-			}
-			draw_circle_color(390 + arma_x_roger * 80, 894,30, cor_circulo, cor_circulo, false)
-			if i < array_length(obj_personagem.armas_pegas) {
-				draw_sprite_ext(object_get_sprite(obj_personagem.armas_pegas[i]), 0, 390 + arma_x_roger* 80, 894, 64 / maior, 64 / maior, 0, c_white, 1)
-			} else {
-				draw_sprite_ext(object_get_sprite(obj_punhos), 0, 390 + arma_x_roger* 80, 894, 64 / maior, 64 / maior, 0, c_white, 1)
-			}
-			arma_x_roger++
-		}
-		arma_x_roger = 1
+		desenhar_armas(false)
 	}
 	if arma_roger != noone {
 		var width = sprite_get_width(object_get_sprite(arma_roger))
@@ -337,7 +155,6 @@ if clicou and !derrotou {
 		draw_rectangle_color(x_davi - 128 + 5, y_davi - 128 - 45 - string_height(humor_davi), x_davi + 128 - 5, y_davi - 128 - 45, c_white, c_white, c_white, c_white, false)
 		draw_text(x_davi - 128 + (256 - string_width(humor_davi)) / 2, y_davi - 128 - 45 - string_height(humor_davi), humor_davi)
 		
-		var novo_y = y_davi - 128 - 50 - string_height(humor_davi)
 		
 		draw_rectangle_color(x_davi - 128, novo_y_roger - 160, x_davi + 128, novo_y_roger - 10, c_black, c_black, c_black, c_black, false)
 		draw_rectangle_color(x_davi - 128 + 5, novo_y_roger - 155, x_davi + 128 - 5, novo_y_roger - 15, cor_hab_1, cor_hab_1, cor_hab_1, cor_hab_1, false)
@@ -346,66 +163,7 @@ if clicou and !derrotou {
 		draw_line_width(x_davi - 128, novo_y_roger - 95, x_davi + 128, novo_y_roger - 95, 5)
 		
 		if selecionar_arma_davi and !batalha {
-			for (var i = 0; i <= array_length(obj_personagem.armas_pegas); i++) {
-				if i < array_length(obj_personagem.armas_pegas) {
-					if (obj_personagem.armas_pegas[i] == arma_davi or obj_personagem.armas_pegas[i] == arma_roger) {
-						continue
-					}
-				}
-				var width = 0
-				var heigth = 0
-				if i == array_length(obj_personagem.armas_pegas) {
-					width = sprite_get_width(object_get_sprite(obj_punhos))
-					heigth = sprite_get_height(object_get_sprite(obj_punhos))
-				} else {
-					width = sprite_get_width(object_get_sprite(obj_personagem.armas_pegas[i]))
-					heigth = sprite_get_height(object_get_sprite(obj_personagem.armas_pegas[i]))
-				}
-				maior = width
-				if width < heigth {
-					maior = heigth
-				}
-				if point_in_circle(mx, my, 1524 - arma_x_davi * 80, 894, 40) { //davi
-					if !bbb {
-						i_selecionadob = i
-						i_selecionado_novob = i
-						bbb = true
-					} 
-					i_selecionadob = i
-					if i_selecionadob != i_selecionado_novob {
-						i_selecionado_novob = i_selecionadob
-						audio_play_sound(snd_menu_mouse, 1, false)
-					}
-					if mouse_check_button_pressed(mb_left) {
-						audio_play_sound(snd_menu_in, 1, false)
-						if i == array_length(obj_personagem.armas_pegas) {
-							arma_davi = obj_punhos
-						} else {
-							arma_davi = obj_personagem.armas_pegas[i]
-						}
-						selecionar_arma_davi = false
-						break
-					}
-				} else if !aux {
-					if mouse_check_button_pressed(mb_left) {
-						audio_play_sound(snd_menu_out, 1, false)
-						selecionar_arma_davi = false
-					}
-				}
-				if point_in_circle(mx, my, 1524 - arma_x_davi * 80, 894, 40) {
-					cor_circulo = #649910
-				} else {
-					cor_circulo = #2E7F0E
-				}
-				draw_circle_color(1524 - arma_x_davi * 80, 894,30, cor_circulo, cor_circulo, false)
-				if i == array_length(obj_personagem.armas_pegas) {
-					draw_sprite_ext(object_get_sprite(obj_punhos), 0, 1524 - arma_x_davi * 80, 894, 64 / maior, 64 / maior, 0, c_white, 1)
-				} else {
-					draw_sprite_ext(object_get_sprite(obj_personagem.armas_pegas[i]), 0, 1524 - arma_x_davi * 80, 894, 64 / maior, 64 / maior, 0, c_white, 1)
-				}
-				arma_x_davi++
-			}
-			arma_x_davi = 1
+			desenhar_armas(true)
 		}
 		if arma_davi != noone {
 			var width = sprite_get_width(object_get_sprite(arma_davi))
@@ -417,59 +175,7 @@ if clicou and !derrotou {
 			draw_sprite_ext(object_get_sprite(arma_davi), 0, 1524, 894, 64 / maior, 64 / maior, 0, c_white, 1)
 		}
 	
-		if hab_davi and !batalha {
-			for (var i = 0; i < array_length(obj_personagem.habilidades_adquiridas); i++) {
-				var nome = obj_personagem.habilidades_adquiridas[i][0]
-				var descricao = obj_personagem.habilidades_adquiridas[i][1]
-				var b = false
-				if nome == "Curandeiro mestre" and mestre_tempo2 {
-					cor_unidade = #26434C
-					b = true
-				} 
-				if nome == "Golpe da morte" and golpe_morte_tempo2 {
-					b = true
-					cor_unidade = #26434C
-				}
-				if !b {
-					if point_in_rectangle(mx, my, x_davi + 128 - 40 - string_width(nome) - 5, novo_y - 180 - 40 - i * 45 - 5, x_davi + 128, novo_y - 180 - i * 45 + 5) { 
-						cor_unidade = #335A66
-					} else {
-						cor_unidade = #43717F
-					}
-				}
-				draw_rectangle_color(x_davi + 128 - 40 - string_width(nome) - 5, novo_y - 180 - 40 - i * 45 - 5, x_davi + 128, novo_y - 180 - i * 45 + 5, c_black, c_black, c_black, c_black, false )
-				draw_rectangle_color(x_davi + 128 - 40 - string_width(nome), novo_y - 180 - 40 - i * 45, x_davi + 123, novo_y - 180 - i * 45, cor_unidade, cor_unidade, cor_unidade, cor_unidade, false )
-				draw_text(x_davi + 128 - 20 - string_width(nome), novo_y_roger - 180 - 40 - i * 45, nome)
-				if point_in_rectangle(mx, my, x_davi + 128 - 10 - string_width(nome), novo_y - 180 - 40 - i * 45, x_davi + 128, novo_y - 180 - i * 45) {
-					if !aaa {
-						i_selecionado = i
-						i_selecionado_novo = i
-						aaa = true
-					} 
-					i_selecionado = i
-					if i_selecionado != i_selecionado_novo {
-						i_selecionado_novo = i_selecionado
-						audio_play_sound(snd_menu_mouse, 1, false)
-					}
-		
-					draw_rectangle_color(mx - 30 - string_width(descricao) - 5, my, mx - 20, my + string_height(descricao) + 10 + 5, c_black, c_black, c_black, c_black, false)
-					draw_rectangle_color(mx - 30 - string_width(descricao) - 5, my - 5, mx - 15, my + string_height(descricao) + 10, #B28435, #B28435, #B28435, #B28435, false)
-					draw_text(mx - 30 - string_width(descricao), my + 5, descricao)
-					if mouse_check_button_pressed(mb_left) and !b {
-						audio_play_sound(snd_menu_in, 1, false)
-						habilidade_davi = nome
-						hab_davi = false
-					} 
-				} else if !aux {
-					if mouse_check_button_pressed(mb_left) {
-						audio_play_sound(snd_menu_out, 1, false)
-						aaa = false
-						hab_davi = false
-					}
-				}
-			}
-		}
-		draw_text(x_davi - 128 + (256 - string_width(habilidade_davi)) / 2, novo_y - 20 - string_height(habilidade_davi), habilidade_davi)
+		draw_text(x_davi - 128 + (256 - string_width(habilidade_davi)) / 2, novo_y_roger - 20 - string_height(habilidade_davi), habilidade_davi)
 	}
 
 	
@@ -481,6 +187,20 @@ if clicou and !derrotou {
 		draw_rectangle_color(960 - 128 + 5, 963 + 5, 960 + 128 - 5, 1043 - 5, cor_correr, cor_correr, cor_correr, cor_correr, false)
 		draw_text(960 - 128 + (256 - string_width("Correr")) / 2, 963 + (80 - string_height("Correr")) / 2, "Correr")
 	}
+	//listas e dicas por cima de tudo
+	if !batalha {
+		if hab_roger {
+			desenhar_habilidades(false)
+		} else if hab_davi and instance_exists(obj_davi) {
+			desenhar_habilidades(true)
+		}
+		if alvo_mouse == "opcao_habilidade" and (hab_roger or hab_davi) {
+			desenhar_dica(obj_personagem.habilidades_adquiridas[alvo_indice][1], mx, my)
+		} else if (alvo_mouse == "arma_roger" and sem_balas(arma_roger)) or (alvo_mouse == "arma_davi" and sem_balas(arma_davi)) {
+			desenhar_dica((obj_personagem.qtde_itens1.obj_municao > 0) ? "Sua arma precisa ser recarregada; clique nela para fazer isso" : "Você está sem munições", mx, my)
+		}
+	}
+	draw_set_color(c_black)
 	if critico2 {
 		draw_set_font(fnt_dialogos)
 		draw_set_color(#990A0E)

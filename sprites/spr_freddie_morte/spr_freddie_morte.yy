@@ -75,7 +75,7 @@
     },
     "name":"spr_freddie_morte",
     "playback":1,
-    "playbackSpeed":10.0,
+    "playbackSpeed":14.0,
     "playbackSpeedType":0,
     "resourceType":"GMSequence",
     "resourceVersion":"2.0",

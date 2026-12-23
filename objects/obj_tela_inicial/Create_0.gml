@@ -71,6 +71,7 @@ a_conquistas = 1
 x_conquistas = x2
 y_conquistas = y_comodos
 mudar_conquistas = false
+deslize = 0 //0 = menu no lugar; 1 = menu fora da tela, à direita
 sair_conquistas = false
 alpha_conquistas = 1
 
@@ -96,3 +97,13 @@ posicoes_estrelas = {
 em_transicao = false
 
 tempo = 0
+
+function posicionar_menu() { //tudo sai da mesma conta; por isso o menu sempre volta exatamente ao lugar
+	var _dx = round(1920 * suavizar(deslize))
+	x_jogar = 960 + _dx
+	x_logo = 960 + _dx
+	x_conquistas = x2 + _dx
+	x_sair = 1920 - x2 + _dx
+	x_dividir = 1840 + _dx
+	n_alpha = 1 - deslize
+}

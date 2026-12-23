@@ -21,6 +21,7 @@
 */
 
 depth = -2000
+ajustar_tela()
 if global.conquistas.conquista2 and global.conquistas.conquista3 and global.conquistas.conquista4 and 
 	global.conquistas.conquista5 and global.conquistas.conquista6 and global.conquistas.conquista7 and
 	global.conquistas.conquista8 and global.conquistas.conquista9 and global.conquistas.conquista10 and

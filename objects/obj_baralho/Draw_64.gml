@@ -113,17 +113,7 @@ if clicou and !jogou_hoje {
 	
 	draw_set_font(fnt_dialogos)
 	draw_set_color(c_white)
-	if reverse {
-		alpha -= 0.1
-		if alpha <= 0 {
-			reverse = false
-		}
-	} else {
-		alpha += 0.1
-		if alpha >= 1 {
-			reverse = true
-		}
-	}
+	alpha = pulsar()
 	draw_set_alpha(alpha)
 	if !sua_vez {
 		if !a {

@@ -374,3 +374,227 @@ function iniciar_batalha() {
 	sua_vez = 0
 	batalha = false
 }
+
+// ---------------------------------------------------------------- áreas clicáveis da batalha
+// O desenho e o clique usam as mesmas contas, e só existe um alvo por vez sob o cursor.
+alvo_mouse = ""
+alvo_indice = -1
+morte_inicio = 0
+
+function dentro(_mx, _my, _area) { //as bordas de baixo e da direita ficam de fora: áreas vizinhas nunca se sobrepõem
+	return _mx >= _area[0] and _mx < _area[2] and _my >= _area[1] and _my < _area[3]
+}
+
+function area_habilidade(_davi) { //caixa "Habilidade" de cada personagem
+	draw_set_font(fnt_dialogos) //as medidas dependem da fonte
+	var _cx = _davi ? x_davi : x_roger
+	var _humor = _davi ? obj_davi.atributos.humor : obj_personagem.atributos.humor
+	var _base = y_roger - 128 - 45 - string_height(_humor)
+	return [_cx - 128, _base - 160, _cx + 128, _base - 10]
+}
+
+function area_opcao_habilidade(_i, _davi) { //linhas da lista que abre acima da caixa
+	var _caixa = area_habilidade(_davi)
+	var _largura = max(256, string_width(obj_personagem.habilidades_adquiridas[_i][0]) + 56)
+	var _y2 = _caixa[1] - 15 - _i * 45
+	if _davi {
+		return [_caixa[2] - _largura, _y2 - 45, _caixa[2], _y2]
+	}
+	return [_caixa[0], _y2 - 45, _caixa[0] + _largura, _y2]
+}
+
+function habilidade_bloqueada(_nome, _davi) { //habilidades fortes precisam de alguns turnos para voltar
+	if _nome == "Curandeiro mestre" {
+		return _davi ? mestre_tempo2 : mestre_tempo1
+	}
+	if _nome == "Golpe da morte" {
+		return _davi ? golpe_morte_tempo2 : golpe_morte_tempo1
+	}
+	return false
+}
+
+function armas_livres() { //armas que ninguém está usando, mais os punhos
+	var _armas = []
+	for (var i = 0; i < array_length(obj_personagem.armas_pegas); i++) {
+		var _arma = obj_personagem.armas_pegas[i]
+		if _arma != arma_roger and _arma != arma_davi {
+			array_push(_armas, _arma)
+		}
+	}
+	array_push(_armas, obj_punhos)
+	return _armas
+}
+
+function x_opcao_arma(_i, _davi) {
+	return _davi ? 1524 - (_i + 1) * 80 : 390 + (_i + 1) * 80
+}
+
+function sem_balas(_arma) {
+	return (_arma == obj_pistola and tiros_pistola <= 0) or (_arma == obj_metralhadora and tiros_metra <= 0)
+}
+
+function descobrir_alvo(_mx, _my) {
+	alvo_indice = -1
+	if instrucoes or batalha or escureceu or escureceu2 or escureceu3 or morte_roger or morte_davi or inimigo.vida <= 0 {
+		return ""
+	}
+	var _tem_davi = instance_exists(obj_davi)
+	//as listas abertas têm prioridade sobre o que está embaixo delas
+	if hab_roger or (hab_davi and _tem_davi) {
+		for (var i = 0; i < array_length(obj_personagem.habilidades_adquiridas); i++) {
+			if dentro(_mx, _my, area_opcao_habilidade(i, !hab_roger)) {
+				alvo_indice = i
+				return "opcao_habilidade"
+			}
+		}
+	}
+	if selecionar_arma_roger or (selecionar_arma_davi and _tem_davi) {
+		var _armas = armas_livres()
+		for (var i = 0; i < array_length(_armas); i++) {
+			if point_in_circle(_mx, _my, x_opcao_arma(i, !selecionar_arma_roger), 894, 36) {
+				alvo_indice = i
+				return "opcao_arma"
+			}
+		}
+	}
+	if point_in_circle(_mx, _my, 390, 894, 40) {
+		return "arma_roger"
+	}
+	if dentro(_mx, _my, area_habilidade(false)) {
+		return "hab_roger"
+	}
+	if _tem_davi {
+		if point_in_circle(_mx, _my, 1524, 894, 40) {
+			return "arma_davi"
+		}
+		if dentro(_mx, _my, area_habilidade(true)) {
+			return "hab_davi"
+		}
+	}
+	if dentro(_mx, _my, [832, 863, 1088, 943]) {
+		return "atacar"
+	}
+	if correr and dentro(_mx, _my, [832, 963, 1088, 1043]) {
+		return "correr"
+	}
+	return ""
+}
+
+function fechar_listas() { //devolve true se havia alguma aberta
+	var _aberta = hab_roger or hab_davi or selecionar_arma_roger or selecionar_arma_davi
+	hab_roger = false
+	hab_davi = false
+	selecionar_arma_roger = false
+	selecionar_arma_davi = false
+	return _aberta
+}
+
+function recarregar_arma(_arma) { //cada munição enche um pente
+	if !sem_balas(_arma) or !gastar_item(obj_municao) {
+		return false
+	}
+	municoes_original++
+	audio_play_sound(snd_recarregar, 1, false)
+	if _arma == obj_pistola {
+		tiros_pistola = 10
+	} else {
+		tiros_metra = 8
+	}
+	return true
+}
+
+function clicar_na_batalha() { //um clique faz uma coisa só
+	switch alvo_mouse {
+		case "opcao_habilidade":
+			var _nome = obj_personagem.habilidades_adquiridas[alvo_indice][0]
+			if habilidade_bloqueada(_nome, !hab_roger) {
+				break
+			}
+			if hab_roger {
+				habilidade_roger = _nome
+			} else {
+				habilidade_davi = _nome
+			}
+			fechar_listas()
+			audio_play_sound(snd_menu_in, 1, false)
+			break
+		case "opcao_arma":
+			var _livres = armas_livres()
+			if selecionar_arma_roger {
+				arma_roger = _livres[alvo_indice]
+			} else {
+				arma_davi = _livres[alvo_indice]
+			}
+			fechar_listas()
+			audio_play_sound(snd_menu_in, 1, false)
+			break
+		case "arma_roger":
+			var _abrir1 = !selecionar_arma_roger
+			fechar_listas()
+			if !recarregar_arma(arma_roger) {
+				selecionar_arma_roger = _abrir1
+			}
+			break
+		case "arma_davi":
+			var _abrir2 = !selecionar_arma_davi
+			fechar_listas()
+			if !recarregar_arma(arma_davi) {
+				selecionar_arma_davi = _abrir2
+			}
+			break
+		case "hab_roger":
+			var _abrir3 = !hab_roger
+			fechar_listas()
+			hab_roger = _abrir3
+			break
+		case "hab_davi":
+			var _abrir4 = !hab_davi
+			fechar_listas()
+			hab_davi = _abrir4
+			break
+		default:
+			if fechar_listas() {
+				audio_play_sound(snd_menu_out, 1, false)
+			}
+	}
+}
+
+function desenhar_dica(_texto, _mx, _my) { //balão ao lado do cursor, sempre dentro da tela
+	var _l = string_width(_texto) + 20
+	var _h = string_height(_texto) + 15
+	var _x1 = (_mx < 960) ? _mx + 50 : _mx - 30 - _l
+	_x1 = clamp(_x1, 10, 1910 - _l)
+	draw_rectangle_color(_x1, _my, _x1 + _l + 5, _my + _h + 5, c_black, c_black, c_black, c_black, false)
+	draw_rectangle_color(_x1, _my - 5, _x1 + _l, _my + _h, #B28435, #B28435, #B28435, #B28435, false)
+	draw_set_color(c_black)
+	draw_text(_x1 + 10, _my + 3, _texto)
+}
+
+function desenhar_habilidades(_davi) {
+	for (var i = 0; i < array_length(obj_personagem.habilidades_adquiridas); i++) {
+		var _nome = obj_personagem.habilidades_adquiridas[i][0]
+		var _a = area_opcao_habilidade(i, _davi)
+		var _cor = #43717F
+		if habilidade_bloqueada(_nome, _davi) {
+			_cor = #26434C
+		} else if alvo_mouse == "opcao_habilidade" and alvo_indice == i {
+			_cor = #335A66
+		}
+		draw_rectangle_color(_a[0], _a[1], _a[2], _a[3], c_black, c_black, c_black, c_black, false)
+		draw_rectangle_color(_a[0] + 4, _a[1] + 3, _a[2] - 4, _a[3] - 3, _cor, _cor, _cor, _cor, false)
+		draw_set_color(c_black)
+		draw_text(_a[0] + 28, (_a[1] + _a[3] - string_height(_nome)) / 2, _nome)
+	}
+}
+
+function desenhar_armas(_davi) {
+	var _armas = armas_livres()
+	for (var i = 0; i < array_length(_armas); i++) {
+		var _x = x_opcao_arma(i, _davi)
+		var _cor = (alvo_mouse == "opcao_arma" and alvo_indice == i) ? #649910 : #2E7F0E
+		var _spr = object_get_sprite(_armas[i])
+		var _e = 58 / max(sprite_get_width(_spr), sprite_get_height(_spr))
+		draw_circle_color(_x, 894, 36, _cor, _cor, false)
+		draw_sprite_ext(_spr, 0, _x, 894, _e, _e, 0, c_white, 1)
+	}
+}

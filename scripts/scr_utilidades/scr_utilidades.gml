@@ -282,3 +282,58 @@ function bonus_da_habilidade(_habilidade, _arma) {
 	}
 	return 1
 }
+
+// ---------------------------------------------------------------- animações
+
+function quadro_animacao(_sprite, _pausa) { //quadro atual de um sprite em loop, na velocidade dele, com uma pausa (em segundos) no primeiro quadro entre os ciclos
+	var _vel = sprite_get_speed(_sprite)
+	var _n = sprite_get_number(_sprite)
+	var _quadro = floor(((current_time / 1000) mod (_n / _vel + _pausa)) * _vel)
+	return (_quadro < _n) ? _quadro : 0
+}
+
+function pulsar() { //transparência de textos que piscam devagar
+	return 0.65 + 0.35 * sin(current_time / 350)
+}
+
+function suavizar(_t) { //acelera no começo e freia no fim (0 a 1)
+	_t = clamp(_t, 0, 1)
+	return _t * _t * (3 - 2 * _t)
+}
+
+// ---------------------------------------------------------------- telas de tamanhos diferentes
+
+janela_ajustada = false
+gui_ajustada = false
+
+function ajustar_tela() { //o jogo é sempre 16:9; o que sobra em telas de outra proporção vira faixa preta
+	if !global.gui_ajustada {
+		global.gui_ajustada = true
+		display_set_gui_size(1920, 1080) //a interface usa sempre estas coordenadas, em qualquer monitor
+	}
+	if window_get_fullscreen() {
+		global.janela_ajustada = false
+	} else if !global.janela_ajustada { //a janela precisa caber no monitor, qualquer que seja ele
+		global.janela_ajustada = true
+		var _caber = min(display_get_width() * 0.85 / 1920, display_get_height() * 0.85 / 1080)
+		window_set_size(round(1920 * _caber), round(1080 * _caber))
+		window_center()
+	}
+	var _largura = 1920
+	var _altura = 1080
+	if view_enabled { //na casa e no Bunker, desenha direto na resolução do monitor em vez de esticar a imagem pronta
+		var _escala = min(window_get_width() / 1920, window_get_height() / 1080)
+		if _escala < 0.2 { //minimizada
+			return
+		}
+		_largura = round(1920 * _escala)
+		_altura = round(1080 * _escala)
+	}
+	if surface_exists(application_surface) and (surface_get_width(application_surface) != _largura or surface_get_height(application_surface) != _altura) {
+		surface_resize(application_surface, _largura, _altura)
+		if view_enabled {
+			view_set_wport(0, _largura)
+			view_set_hport(0, _altura)
+		}
+	}
+}

@@ -2,11 +2,8 @@
 // Você pode escrever seu código neste editor
 depth = -y
 if abrindo {
-	if current_time / 1000000 > tempo {
-		image_index += 1 
-		tempo += 0.005 * delta_time / 1000000
-	}
-	if image_index >= image_number - 2 {
+	image_index += 16 * delta_time / 1000000 //abre em cerca de 0,4 s
+	if image_index >= image_number - 1 {
 		image_index = image_number - 1
 		is_aberta = true
 		abrindo = false

@@ -26,6 +26,7 @@ if clicou and !jogou_hoje {
 		vez_davi = false
 		calculo_davi = false
 		davi_pulou = false
+		comprou = false
 		index = 0
 		audio_stop_sound(snd_jazz)
 		exit
@@ -68,15 +69,22 @@ if clicou and vez_davi and !ganhou {
 		calculo_davi = true
 	}
 	if calculo_davi {
+		//mesmas regras do jogador: sem peça que encaixe, compra uma; se ela não servir, passa a vez
 		var encontrou = davi_joga()
-		while !encontrou and array_length(monte) > 0 { //compra até conseguir jogar
-			array_push(pecas_adversario, monte[0])
-			array_delete(monte, 0, 1)
-			encontrou = davi_joga()
+		msg_davi = ""
+		if !encontrou {
+			msg_davi = "Davi não tinha peça e passou a vez"
+			if array_length(monte) > 0 {
+				array_push(pecas_adversario, monte[0])
+				array_delete(monte, 0, 1)
+				encontrou = davi_joga()
+				msg_davi = encontrou ? "Davi comprou uma peça e jogou" : "Davi comprou uma peça e passou a vez"
+			}
 		}
 		vez_davi = false
 		calculo_davi = false
-		if !encontrou {
+		comprou = false
+		if msg_davi != "" {
 			davi_pulou = true
 			timer = current_time / 1000 + 3
 		}

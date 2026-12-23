@@ -276,3 +276,33 @@ function verificar_vida() { //para que ele só morra depois que o dia passar
 		return true
 	}
 }
+
+function posicionar_no_dia() { //chamada com a tela escura, na passagem do dia
+	comecou_dia = false
+	dia_bunker = obj_diario.dia
+	terminou = 0
+	frames = 0
+	image_xscale = 1
+	image_index = 0
+	sprite_index = spr_davi_idle_down
+	audio_stop_sound(snd_passos_davi)
+	switch obj_diario.dia % 5 {
+		case 0:
+			x = 1121
+			y = 354
+			break
+		case 1:
+		case 2: //dia de descanso: fica ao lado da cama
+			x = 250
+			y = 270
+			break
+		case 3:
+			x = 1021
+			y = 350
+			break
+		case 4:
+			x = 1200
+			y = 350
+			break
+	}
+}

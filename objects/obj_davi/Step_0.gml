@@ -65,26 +65,26 @@ function andar(direcao) {
 	switch direcao {
 		case "cima":
 			sprite_index = spr_davi_up
-			y -= 30 * delta_time / 1000000
+			y -= 90 * delta_time / 1000000
 			if image_xscale == -1 {
 				image_xscale = 1
 			}
 			break
 		case "baixo":
 			sprite_index = spr_davi_down
-			y += 30 * delta_time / 1000000
+			y += 90 * delta_time / 1000000
 			if image_xscale == -1 {
 				image_xscale = 1
 			}
 			break
 		case "esquerda":
 			sprite_index = spr_davi_right
-			x -= 30 * delta_time / 1000000
+			x -= 90 * delta_time / 1000000
 			image_xscale = -1
 			break
 		case "direita":
 			sprite_index = spr_davi_right
-			x += 30 * delta_time / 1000000
+			x += 90 * delta_time / 1000000
 			if image_xscale == -1 {
 				image_xscale = 1
 			}
@@ -122,23 +122,14 @@ if global.tem_tela_aberta {
 	audio_stop_sound(snd_passos_davi)
 }
 if room == rm_bunker {
-	if obj_diario.dia != dia_bunker {
-		comecou_dia = true
-		dia_bunker = obj_diario.dia
-		terminou = 0
+	if obj_diario.dia != dia_bunker or comecou_dia {
+		posicionar_no_dia()
 	}
 }
 
 if !global.tem_tela_aberta and room == rm_bunker {
 	switch obj_diario.dia % 5 {
 		case 0:
-			if comecou_dia {
-				comecou_dia = false
-				x = 1121
-				y = 354
-				terminou = 0
-				frames = 0
-			}
 			if terminou == 0 {
 				audio_stop_sound(snd_passos_davi);
 				sprite_index = spr_davi_idle_down
@@ -186,14 +177,6 @@ if !global.tem_tela_aberta and room == rm_bunker {
 			}
 			break
 		case 1:
-			if comecou_dia {
-				image_xscale = 1
-				comecou_dia = false
-				x = 250
-				y = 270
-				terminou = 0
-				frames = 0
-			}
 			if terminou == 0 {
 				audio_stop_sound(snd_passos_davi);
 				sprite_index = spr_davi_idle_down
@@ -306,13 +289,6 @@ if !global.tem_tela_aberta and room == rm_bunker {
 			//só dorme
 			break
 		case 3:
-			if comecou_dia {
-				comecou_dia = false
-				x = 1021
-				y = 350
-				terminou = 0
-				frames = 0
-			}
 			if terminou == 0 {
 				andar("direita")
 				if frames == 0 {
@@ -356,13 +332,6 @@ if !global.tem_tela_aberta and room == rm_bunker {
 			}
 			break
 		case 4:
-			if comecou_dia {
-				comecou_dia = false
-				x = 1021 + 179
-				y = 350
-				terminou = 0
-				frames = 0
-			}
 			if terminou == 0 {
 				andar("baixo")
 				if frames == 0 {
