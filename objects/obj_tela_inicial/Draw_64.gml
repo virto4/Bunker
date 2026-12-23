@@ -1,14 +1,15 @@
 /// @description Inserir descrição aqui
 // Você pode escrever seu código neste editor
 if room_get_name(room) == "rm_tela_inicial" {
+	//o céu fica parado: só a cena desliza, e ele escurece ao entrar nas conquistas
 	//corte lateral do terreno: a casa em cima e, embaixo, o bunker, em que cada cômodo é um botão
 	var dx = x_jogar - 960
 	var dy = y_jogar - y_comodos
-	draw_sprite_ext(spr_menu_ceu, 0, dx, dy, 4, 4, 0, c_white, 1)
-	draw_sprite_ext(spr_nuvem1, 0, x_nuvem1, y_nuvem1, 2, 2, 0, #C98A78, n_alpha * 0.8)
-	draw_sprite_ext(spr_nuvem1, 0, x_nuvem4, y_nuvem4, 1.5, 1.5, 0, #A86E7A, n_alpha * 0.7)
-	draw_sprite_ext(spr_nuvem2, 0, x_nuvem2, y_nuvem2, 2, 2, 0, #D99A78, n_alpha * 0.8)
-	draw_sprite_ext(spr_nuvem3, 0, x_nuvem3, y_nuvem3, 2, 2, 0, #C98A78, n_alpha * 0.8)
+	draw_sprite_ext(spr_menu_ceu, 0, 0, 0, 4, 4, 0, c_white, 1)
+	draw_sprite_ext(spr_nuvem1, 0, x_nuvem1, y_nuvem1, 2, 2, 0, c_white, n_alpha)
+	draw_sprite_ext(spr_nuvem1, 0, x_nuvem4, y_nuvem4, 1.5, 1.5, 0, c_white, n_alpha * 0.8)
+	draw_sprite_ext(spr_nuvem2, 0, x_nuvem2, y_nuvem2, 2, 2, 0, c_white, n_alpha)
+	draw_sprite_ext(spr_nuvem3, 0, x_nuvem3, y_nuvem3, 2, 2, 0, c_white, n_alpha)
 	draw_sprite_ext(spr_menu_cena, 0, dx, dy, 4, 4, 0, c_white, 1)
 	//a lâmpada do cômodo sob o mouse acende
 	var comodos = [[x_conquistas, primeiro3], [x_jogar, primeiro], [x_sair, primeiro4]]
@@ -30,7 +31,7 @@ if room_get_name(room) == "rm_tela_inicial" {
 	}
 } else if room_get_name(room) == "rm_conquistas" {
 	draw_sprite_ext(spr_voltar, 0, x_voltar, y_voltar, a_voltar, a_voltar, 0, c_white, 1)
-	draw_sprite_ext(spr_fundo_tela_inicial, 0, 0, 0, 1, 1, 0, c_white, alpha_conquistas)
+	draw_sprite_ext(spr_menu_ceu, 0, 0, 0, 4, 4, 0, c_white, alpha_conquistas)
 }
 if room_get_name(room) == "rm_tela_inicial" and sair_jogo {
 	draw_set_alpha(alpha)

@@ -118,7 +118,7 @@ if clicou and !derrotou {
 		}
 	}
 	
-	draw_sprite_ext(spr_fundo_batalha, 0, 0, 0, 4, 4, 0, c_white, 1)
+	draw_sprite_ext(spr_fundo_batalha, 0, 0, 0, 2, 2, 0, c_white, 1)
 	draw_set_font(fnt_dialogos)
 	draw_set_color(c_black)
 	
