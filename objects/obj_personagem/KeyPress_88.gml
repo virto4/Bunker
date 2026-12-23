@@ -1,5 +1,8 @@
 /// @description Inserir descrição aqui
 // Você pode escrever seu código neste editor
+if !pode_comecar or cena_ativa or opcoes or (global.tem_tela_aberta and !global.tela_hotbar) { //não mexe na hotbar com um diálogo aberto
+	exit
+}
 switch slot_selecionado {
 	case 1:
 		casa(slot1, slot1_novo, slot1_n)

@@ -18,22 +18,23 @@ if cogumelos {
 	}
 }
 
-if doenca_gata and instance_exists(obj_meredith){
-	ds_list_replace(obj_diario.paginas_escritas, obj_diario.dia + 1, obj_diario.paginas.doenca_gata)
-	remedio_gata = true
+if doenca_gata {
 	doenca_gata = false
-}
-if evento_hoje != "doenca_gata" {
-	remedio_gata = false
+	if instance_exists(obj_meredith) {
+		ds_list_replace(obj_diario.paginas_escritas, obj_diario.dia + 1, obj_diario.paginas.doenca_gata)
+		remedio_gata = true
+		dias_gata_doente = 4
+	} else {
+		ds_list_replace(obj_diario.paginas_escritas, obj_diario.dia + 1, "Nada de mais hoje.")
+	}
 }
 
 if gripe and gripe_aux {
 	gripe_aux = false
+	obj_personagem.dias_gripe = 0
 	ds_list_replace(obj_diario.paginas_escritas, obj_diario.dia + 1, obj_diario.paginas.gripe)
-	if instance_exists(obj_davi) {
-		if obj_personagem.ativada {
-			obj_davi.doencas.Gripe[0] = true
-		}
+	if davi_presente() {
+		obj_davi.doencas.Gripe[0] = true
 	}
 	obj_personagem.doencas.Gripe[0] = true
 }
@@ -41,16 +42,14 @@ if gripe and gripe_aux {
 if escorbuto and escorbuto_aux {
 	escorbuto_aux = false
 	ds_list_replace(obj_diario.paginas_escritas, obj_diario.dia + 1, obj_diario.paginas.escorbuto)
-	obj_personagem.doencas.Gripe[0] = true
+	obj_personagem.doencas.Escorbuto[0] = true
 }
 
 if disenteria and disenteria_aux {
 	disenteria_aux = false
 	ds_list_replace(obj_diario.paginas_escritas, obj_diario.dia + 1, obj_diario.paginas.disenteria)
-	if instance_exists(obj_davi) {
-		if obj_personagem.ativada {
-			obj_davi.doencas.Disenteria[0] = true
-		}
+	if davi_presente() {
+		obj_davi.doencas.Disenteria[0] = true
 	}
 	obj_personagem.doencas.Disenteria[0] = true
 }
@@ -58,10 +57,8 @@ if disenteria and disenteria_aux {
 if leptospirose and leptospirose_aux {
 	leptospirose_aux = false
 	ds_list_replace(obj_diario.paginas_escritas, obj_diario.dia + 1, obj_diario.paginas.leptospirose)
-	if instance_exists(obj_davi) {
-		if obj_personagem.ativada {
-			obj_davi.doencas.Leptospirose[0] = true
-		}
+	if davi_presente() {
+		obj_davi.doencas.Leptospirose[0] = true
 	}
 	obj_personagem.doencas.Leptospirose[0] = true
 }
@@ -69,21 +66,19 @@ if leptospirose and leptospirose_aux {
 if enxaqueca and enxaqueca_eux {
 	enxaqueca_eux = false
 	ds_list_replace(obj_diario.paginas_escritas, obj_diario.dia + 1, obj_diario.paginas.enxaqueca)
-	if instance_exists(obj_davi) {
-		if obj_personagem.ativada {
-			obj_davi.doencas.Enxaqueca[0] = true
-		}
+	if davi_presente() {
+		obj_davi.doencas.Enxaqueca[0] = true
 	}
 	obj_personagem.doencas.Enxaqueca[0] = true
 }
 
+if evento_hoje != "mala" {
+	mala = false
+}
 if mala {
 	if mala_aux {
 		ds_list_replace(obj_diario.paginas_escritas, obj_diario.dia + 1, obj_diario.paginas.mala)
 		mala_aux = false
-	}
-	if evento_hoje != "mala" {
-		mala = false
 	}
 	if mudar_mala {
 		switch vez_mala {
@@ -108,11 +103,14 @@ if mala {
 	}
 }
 
+if evento_hoje != "coleta" {
+	evento_coleta = false
+}
 if evento_coleta {
-	if evento_hoje != "coleta" {
-		evento_coleta = false
+	if !coleta_aux {
+		coleta_aux = true
+		ds_list_replace(obj_diario.paginas_escritas, obj_diario.dia + 1, obj_diario.paginas.coleta)
 	}
-	ds_list_replace(obj_diario.paginas_escritas, obj_diario.dia + 1, obj_diario.paginas.coleta)
 	if mudar_coleta {
 		switch vez_coleta {
 			case 1:
@@ -139,23 +137,30 @@ if evento_coleta {
 if evento_comerciante {
 	if evento_hoje != "comerciante" {
 		evento_comerciante = false
-	}
-	if !comerciante_aux {
-		comerciante_aux = true
-		ds_list_replace(obj_diario.paginas_escritas, obj_diario.dia + 1, obj_diario.paginas.comerciante)
-	}
-	if mudar_vez {
-		if vez_comerciante == 1 {
-			itens_comerciante = trocas.comerciante1
-			itens_jogador = trocas.jogador1
-		} else if vez_comerciante == 2 {
-			itens_comerciante = trocas.comerciante2
-			itens_jogador = trocas.jogador2
-		} else if vez_comerciante == 3 {
-			itens_comerciante = trocas.comerciante3
-			itens_jogador = trocas.jogador3
+	} else {
+		if !comerciante_aux {
+			comerciante_aux = true
+			ds_list_replace(obj_diario.paginas_escritas, obj_diario.dia + 1, obj_diario.paginas.comerciante)
 		}
-		mudar_vez = false
+		if mudar_vez {
+			if vez_comerciante == 1 {
+				itens_comerciante = trocas.comerciante1
+				itens_jogador = trocas.jogador1
+			} else if vez_comerciante == 2 {
+				itens_comerciante = trocas.comerciante2
+				itens_jogador = trocas.jogador2
+			} else if vez_comerciante == 3 {
+				itens_comerciante = trocas.comerciante3
+				itens_jogador = trocas.jogador3
+			} else if vez_comerciante == 4 {
+				itens_comerciante = trocas.comerciante4
+				itens_jogador = trocas.jogador4
+			} else if vez_comerciante == 5 {
+				itens_comerciante = trocas.comerciante5
+				itens_jogador = trocas.jogador5
+			}
+			mudar_vez = false
+		}
 	}
 }
 if barata and barata_aux {
@@ -190,22 +195,6 @@ if capivara and capivara_aux {
 	ds_list_replace(obj_diario.paginas_escritas, obj_diario.dia + 1, obj_diario.paginas.capivara)
 }
 
-if delinquentes and delinquentes_aux {
-	delinquentes_aux = false
-	evento_inimigo = true
-	obj_escada.inimigo.forca = 50
-	obj_escada.inimigo.nome = "Trupe de delinquentes"
-	obj_escada.inimigo.resistencia = 20
-	obj_escada.inimigo.total_vida = 300
-	obj_escada.inimigo.vida = 300
-	obj_escada.inimigo.sagacidade = 40
-	obj_escada.inimigo.fugir = true
-	obj_escada.derrotou = false
-	obj_escada.inimigo.retrato = spr_delinquentes
-	obj_escada.inimigo.morte = spr_delinquentes_morte
-	ds_list_replace(obj_diario.paginas_escritas, obj_diario.dia + 1, obj_diario.paginas.delinquentes)
-}
-
 if cardume and cardume_aux {
 	cardume_aux = false
 	evento_inimigo = true
@@ -220,38 +209,6 @@ if cardume and cardume_aux {
 	obj_escada.inimigo.retrato = spr_cardume
 	obj_escada.inimigo.morte = spr_cardume_morte
 	ds_list_replace(obj_diario.paginas_escritas, obj_diario.dia + 1, obj_diario.paginas.cardume)
-}
-
-if sequestro and sequestro_aux {
-	sequestro_aux = false
-	evento_inimigo = true
-	obj_escada.inimigo.forca = 45
-	obj_escada.inimigo.nome = "Sequestradores"
-	obj_escada.inimigo.resistencia = 50
-	obj_escada.inimigo.total_vida = 500
-	obj_escada.inimigo.vida = 500
-	obj_escada.inimigo.sagacidade = 65
-	obj_escada.inimigo.fugir = true
-	obj_escada.derrotou = false
-	obj_escada.inimigo.retrato = spr_sequestradores
-	obj_escada.inimigo.morte = spr_sequestradores_morte
-	ds_list_replace(obj_diario.paginas_escritas, obj_diario.dia + 1, obj_diario.paginas.capivara)
-}
-
-if saque {
-	saque = false
-	evento_inimigo = true
-	obj_escada.inimigo.forca = 70
-	obj_escada.inimigo.nome = "Saqueadores"
-	obj_escada.inimigo.resistencia = 70
-	obj_escada.inimigo.total_vida = 500
-	obj_escada.inimigo.vida = 500
-	obj_escada.inimigo.sagacidade = 70
-	obj_escada.inimigo.fugir = true
-	obj_escada.derrotou = false
-	obj_escada.inimigo.retrato = spr_saqueadores
-	obj_escada.inimigo.morte = spr_saqueadores_morte
-	ds_list_replace(obj_diario.paginas_escritas, obj_diario.dia + 1, obj_diario.paginas.saque)
 }
 
 if emma and emma_aux {
@@ -340,9 +297,9 @@ if mib and mib_aux {
 	evento_inimigo = true
 	obj_escada.inimigo.forca = 90
 	obj_escada.inimigo.nome = "Homens do governo"
-	obj_escada.inimigo.resistencia = 90
-	obj_escada.inimigo.total_vida = 1000
-	obj_escada.inimigo.vida = 1000
+	obj_escada.inimigo.resistencia = 75
+	obj_escada.inimigo.total_vida = 700
+	obj_escada.inimigo.vida = 700
 	obj_escada.inimigo.sagacidade = 70
 	obj_escada.inimigo.fugir = true
 	obj_escada.derrotou = false
@@ -367,10 +324,8 @@ if evento_baratas {
 		instance_create_layer(1144, 345, "Instances", obj_baratas, {})
 		instanciou_baratas = true
 		obj_personagem.atributos.sanidade -= 10
-		if instance_exists(obj_davi) {
-			if obj_personagem.ativada {
-				obj_davi.atributos.sanidade -= 10
-			}
+		if davi_presente() {
+			obj_davi.atributos.sanidade -= 10
 		}
 	}
 	if !baratas_aux {
@@ -394,8 +349,9 @@ if evento_rachaduras {
 	}
 }
 
-if evento_canos {
-	
+if evento_canos and canos { //a partir daqui a sede diminui todo dia
+	canos = false
+	ds_list_replace(obj_diario.paginas_escritas, obj_diario.dia + 1, obj_diario.paginas.canos)
 }
 
 if evento_infiltracao {

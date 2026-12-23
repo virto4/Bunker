@@ -1,5 +1,22 @@
 /// @description Inserir descrição aqui
 // Você pode escrever seu código neste
+if carregando {
+	repeat (4) {
+		if sprite_atual < array_length(sprites_carregar) {
+			sprite_prefetch(sprites_carregar[sprite_atual])
+			sprite_atual++
+		}
+	}
+	if sprite_atual >= array_length(sprites_carregar) {
+		alpha_carregando -= 0.04
+		if alpha_carregando <= 0 {
+			carregando = false
+			global.carregou_jogo = true
+		}
+	}
+	exit
+}
+
 if room_get_name(room) == "rm_tela_inicial" {
 	if !em_transicao {
 		if mouse_x <= x_jogar + width / 2 and mouse_x >= x_jogar - width / 2 and mouse_y <= y_jogar + height / 2 and mouse_y >= y_jogar - height / 2 {
@@ -14,6 +31,7 @@ if room_get_name(room) == "rm_tela_inicial" {
 				audio_play_sound(snd_botao, 1, false)
 				em_transicao = true
 				mudar_jogo = true
+				audio_stop_sound(snd_musica_menu)
 				tempo = current_time
 			}
 		} else {
@@ -114,31 +132,15 @@ if room_get_name(room) == "rm_tela_inicial" {
 			game_end() //fecha o jogo
 		}
 	} else if mudar_conquistas {
-		if x_conquistas <= x2 + 1920 {
-			if current_time >= tempo + 1 *delta_time / 1000000 {
-				x_conquistas += 30
-				x_jogar += 30
-				x_sair += 30
-				x_dividir += 30
-				x_logo += 30
-				n_alpha -= 0.05
-				tempo = current_time
-			}
-		} else {
+		deslize = min(1, deslize + delta_time / 900000)
+		posicionar_menu()
+		if deslize >= 1 {
 			room_goto(rm_conquistas)
 		}
 	} else if sair_conquistas {
-		if x_conquistas >= x2 {
-			if current_time >= tempo + 1 * delta_time / 1000000 {
-				x_conquistas -= 30
-				x_jogar -= 30
-				x_sair -= 30
-				x_dividir -= 30
-				x_logo -= 30
-				n_alpha += 0.05
-				tempo = current_time
-			}
-		} else {
+		deslize = max(0, deslize - delta_time / 900000)
+		posicionar_menu()
+		if deslize <= 0 {
 			sair_conquistas = false
 			em_transicao = false
 		}
@@ -163,6 +165,7 @@ if room_get_name(room) == "rm_tela_inicial" {
 		if mouse_check_button_pressed(mb_left) { //se clicar, volta para tela inicial
 			audio_play_sound(snd_botao, 1, false)
 			sair_conquistas = true
+			mudar_conquistas = false
 		}
 	} else {
 		primeiro5 = false
@@ -176,6 +179,7 @@ if room_get_name(room) == "rm_tela_inicial" {
 			alpha_conquistas += 0.03
 		} else {
 			room_goto(rm_tela_inicial)
+			global.nova_estrela = true
 		}
 	}
 }

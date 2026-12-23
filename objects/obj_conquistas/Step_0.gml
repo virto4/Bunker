@@ -14,11 +14,14 @@
 10- assista todos os programas de radio
 11-fique deprimido
 12-traga todas as armas
-13-Dupla dinâmica: deixe ambos os personagens hiperativos e vença batalhas.
+13-Dupla dinâmica: deixe ambos os personagens extasiados e vença batalhas.
 14-converse com davi 30 vezes
-15-eu sou inevittavel: chegue ao final secreto
+15-eu sou inevitavel: chegue ao final secreto
 
 */
+
+depth = -2000
+ajustar_tela()
 if global.conquistas.conquista2 and global.conquistas.conquista3 and global.conquistas.conquista4 and 
 	global.conquistas.conquista5 and global.conquistas.conquista6 and global.conquistas.conquista7 and
 	global.conquistas.conquista8 and global.conquistas.conquista9 and global.conquistas.conquista10 and
@@ -57,6 +60,14 @@ if batalhas >= 5 and !global.conquistas.conquista5 {
 	ds_list_add(global.lista_ganhos, {sprite: spr_estrela5_ganhou, tempo: 0, alpha: 0})
 	salvar_conquistas()
 }
+if instance_exists(obj_personagem) {
+	if obj_personagem.morte_meredith and !global.conquistas.conquista6 {
+		global.conquistas.conquista6 = true
+		ganhou_conquista = true
+		ds_list_add(global.lista_ganhos, {sprite: spr_estrela6_ganhou, tempo: 0, alpha: 0})
+		salvar_conquistas()
+	}
+}
 if room == rm_bunker and !global.conquistas.conquista7 {
 	if ds_list_find_index(global.itens_pegos, obj_davi) == -1 {
 		global.conquistas.conquista7 = true
@@ -85,7 +96,7 @@ if room_get_name(room) == "rm_bunker" and !global.conquistas.conquista9 {
 	ds_list_add(global.lista_ganhos, {sprite: spr_estrela9_ganhou, tempo: 0, alpha: 0})
 	salvar_conquistas()
 }
-if programas_assistidos == 4 and !global.conquistas.conquista10 {
+if programas_assistidos >= 4 and !global.conquistas.conquista10 {
 	global.conquistas.conquista10 = true
 	ganhou_conquista = true
 	ds_list_add(global.lista_ganhos, {sprite: spr_estrela10_ganhou, tempo: 0, alpha: 0})
@@ -108,16 +119,14 @@ if room == rm_bunker {
 	}
 }
 if room == rm_bunker and !global.conquistas.conquista13 {
-	if obj_escada.clicou and obj_personagem.atributos.humor == obj_personagem.humores[1] and instance_exists(obj_davi) and obj_escada.derrotou {
-		if obj_davi.atributos.humor = obj_davi.humores[1] {
-			global.conquistas.conquista13 = true
-			ganhou_conquista = true
-			ds_list_add(global.lista_ganhos, {sprite: spr_estrela13_ganhou, tempo: 0, alpha: 0})
-			salvar_conquistas()
-		}
+	if venceu_extasiados {
+		global.conquistas.conquista13 = true
+		ganhou_conquista = true
+		ds_list_add(global.lista_ganhos, {sprite: spr_estrela13_ganhou, tempo: 0, alpha: 0})
+		salvar_conquistas()
 	}
 }
-if conversou == 30 and !global.conquistas.conquista14 {
+if conversou >= 30 and !global.conquistas.conquista14 {
 	global.conquistas.conquista14 = true
 	ganhou_conquista = true
 	ds_list_add(global.lista_ganhos, {sprite: spr_estrela14_ganhou, tempo: 0, alpha: 0})

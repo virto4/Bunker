@@ -62,7 +62,7 @@ if clicou {
 	var y_dia = 0
 	dia_semana = dia_primeiro
 	for (var i = 1; i <= 31; i++) {
-		if i == 31 and mes_atual == 9 or mes_atual == 11 {
+		if i == 31 and (mes_atual == 9 or mes_atual == 11) {
 			break
 		}
 		switch semana {
@@ -80,6 +80,9 @@ if clicou {
 				break
 			case 5: 
 				y_dia = 904
+				break
+			case 6: //meses que ocupam seis semanas: divide a última linha da grade
+				y_dia = 974
 				break
 		}
 		switch dia_semana {

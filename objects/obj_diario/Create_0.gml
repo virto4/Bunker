@@ -1,5 +1,6 @@
 /// @description Inserir descrição aqui
 // Você pode escrever seu código neste editor
+esc = false
 clicou = false
 clicou_esc = false
 dia = 1
@@ -16,21 +17,22 @@ image_speed = 0
 
 paginas = {
 	numero: 120,
+	primeiro_dia: "",
 	atributos: "Meus atributos: ",
 	atributos2: "Atributos de Davi: ",
 	gripe: "Hoje amanheci meio gripado. Meus pulmões não são mais como antigamente... Se tiver uma aspirina aí vai ajudar.",
 	enxaqueca: "Minha cabeça dói. Estou com uma enxaqueca das brabas. Preciso de aspirina.",
-	baratas: "A casa está cheia de insetos nojentos! Preciso de inseticida, senão eles não vão embora. Posso até tentar matá-los com pisadas, mas eles se reproduzem antes e voltam mais fortes! Só a dedetização resolve.",
+	baratas: "A casa está cheia de insetos nojentos! Preciso de inseticida, senão eles não vão embora. Posso até tentar matá-los com pisadas, mas eles se reproduzem antes e voltam mais fortes! Só a dedetização resolve. Além disso, a cada dia que elas ficam aqui perco mais e mais minha Sanidade!",
 	canos: "A água está contaminada com radiação; Se continuarmos tomando dela vamos morrer cedo. De agora em diante, temos que tomar água de outras fontes.",
 	coleta: "Hoje, se tivermos trajes contra a radiação e o mapa, podemos sair para coletar itens fora do Bunker. Isso pode ser arriscado, mas podemos conseguir itens importantes.",
 	mala: "Apareceu esta mala na frente do bunker... será que abro? A mala está do lado de fora, basta ir até a escada.",
 	capivara: "Tem alguém na porta... ",
 	barata: "Tem alguém na porta...",
-	leptospirose: "Tem ratos aqui no bunker; eles vem e vão pelas ventilações e ficam fazendo ruídos irrtantes de noite. Acho que eles me deixaram doente hoje: peguei leptospirose e mu sitno horrível. Preciso de antibióticos.",
+	leptospirose: "Tem ratos aqui no bunker; eles vem e vão pelas ventilações e ficam fazendo ruídos irritantes de noite. Acho que eles me deixaram doente hoje: peguei leptospirose e me sinto horrível. Preciso de antibióticos.",
 	freddie: "Tem alguém na porta...",
 	doenca_gata: "Meredith está doente. Não sei o que fazer. Será que dou algum remédio para ela? Pode ser uma boa ideia.",
-	rachaduras: "Durante a noite parte do concreto cedeu... Devo concertar antes que a radiação entre. Para isso, preciso da caixa de ferramentas.",
-	infiltracao: "Hoje de madrugada os canos romperam e vazaram água no piso. Tenho que abrir e concertar isso. Preciso da caixa de ferramentas.",
+	rachaduras: "Durante a noite parte do concreto cedeu... Devo consertar antes que a radiação entre. Para isso, preciso da caixa de ferramentas.",
+	infiltracao: "Hoje de madrugada os canos romperam e vazaram água no piso. Tenho que abrir e consertar isso. Preciso da caixa de ferramentas.",
 	cardume: "Tem alguém na porta...",
 	saque: "Tem alguém na porta...",
 	emma: "Tem alguém na porta...",
@@ -68,6 +70,9 @@ for (var i = 0; i < paginas.numero; i++) {
 }
 
 function amanhecer() {
+	if dia > 1 { //dias com evento escrevem por cima desta página
+		ds_list_replace(paginas_escritas, dia + 1, "Nada de mais hoje.")
+	}
 	switch dia {
 		case 1:
 			ds_list_replace(obj_diario.paginas_escritas, 0, obj_diario.paginas.atributos)
@@ -143,9 +148,6 @@ function amanhecer() {
 		case 33:
 			obj_controlador_evento.evento_hoje = obj_controlador_evento.meio_data.dia33
 			break
-		case 34:
-			obj_controlador_evento.evento_hoje = obj_controlador_evento.meio_data.dia34
-			break
 		case 36:
 			obj_controlador_evento.evento_hoje = obj_controlador_evento.fim_data.dia36
 			break
@@ -178,9 +180,6 @@ function amanhecer() {
 			break
 		case 48:
 			obj_controlador_evento.evento_hoje = obj_controlador_evento.fim_data.dia48
-			break
-		case 49:
-			obj_controlador_evento.evento_hoje = obj_controlador_evento.fim_data.dia49
 			break
 		default:
 			obj_controlador_evento.evento_hoje = 0

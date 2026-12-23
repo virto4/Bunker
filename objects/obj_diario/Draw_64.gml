@@ -43,13 +43,8 @@ if clicou and image_index == image_number - 1{
 	draw_sprite(spr_voltar_diario, 0, 200, 1080 - 50)
 	draw_sprite(spr_avancar_diario, 0, 1920 - 200, 1080 - 50)
 	draw_sprite(spr_primeira_diario, 0, 1920 / 2 - 300, 1080 - 50)
-	if display_mouse_get_x() * 1920 / 1366 > 1800 - _largura_x / 2 and display_mouse_get_x() * 1920 / 1366 < 1800 + _largura_x / 2 and display_mouse_get_y() * 1080 / 768 > 120 - _largura_x / 2 and display_mouse_get_y() *  1080 / 768 < 120 + _largura_x / 2 {
-		if mouse_check_button_pressed(mb_left) {
-			clicou = false	
-			global.tem_tela_aberta = false
-		}
-	}
-
+	draw_sprite(spr_ultima_diario, 0, 1920 / 2 + 300, 1080 - 50)
+	
 	var x1 = (1920 - 1700) + sprite_get_width(spr_pagina_diario) / 2 - string_width(pagina * 2) / 2
 	var x2 = 1550 + sprite_get_width(spr_pagina_diario) / 2 - string_width(pagina * 2 + 1) / 2
 	var y1 = 50 - 36 + sprite_get_height(spr_pagina_diario) / 2 - string_height(pagina  * 2) / 2
@@ -77,10 +72,14 @@ if clicou and image_index == image_number - 1{
 		draw_sprite_part(spr_fortuna_var, 0, 0, 0, 48 + 345 * obj_personagem.atributos.fortuna / 100, sprite_get_height(spr_fortuna_cheio), 1920 / 2 - 300 - 200, 1080 / 2 + 280 - 25)
 		
 		var _a = 540 - 280
+		var txt_saude = "Você não precisa se preocupar com isso (por enquanto)"
+		if obj_controlador_evento.evento_canos {
+			txt_saude = "Diminui 25 por dia"
+		}
 		var vet = ["Sede", "Fome", "Saúde", "Sanidade", "Sagacidade", "Força", "Resistência", "Fortuna"]
-		var vet2 = ["Diminui 25 por dia", "Diminui 7 por dia", "Diminui por doenças ou batalhas","Diminui 9 no primeiro mês, 15 no segundo e 21 no terceiro", "Chance de dar golpes críticos ou errados", "Quantidade base de dano causado", "Quantidade de dano resistência ao dano sofrido", "Define os saques de uma batalha"]
+		var vet2 = [txt_saude, "Diminui 7 por dia", "Diminui por doenças ou batalhas","Diminui 9 por dia até o dia 15, 15 até o dia 31 e 21 depois disso", "Aumenta chance de crítico se alto e aumenta chance de erro se baixo", "Quantidade base de dano causado", "Quantidade base de resistência ao dano sofrido", "Define os saques de uma batalha"]
 		
-		if instance_exists(obj_davi) and obj_personagem.ativada {
+		if davi_presente() {
 			draw_sprite(spr_doenca, 0, 1490, 420)//mesmo da saude
 			draw_sprite_ext(spr_sede_cheio, 0, 1920 / 2 + 300, 1080 / 2 - 280, -1, 1, 0, c_white, 1)
 			draw_sprite_ext(spr_fome_cheio, 0, 1920 / 2 + 300, 1080 / 2 - 200, -1, 1, 0, c_white, 1)
@@ -125,7 +124,7 @@ if clicou and image_index == image_number - 1{
 					if string_width(doenca[1]) + string_width(struct_get_names(obj_davi.doencas)[i]) > largura {
 						var nome = struct_get_names(obj_personagem.doencas)[i]
 						if nome == "Radiacao" {
-							nome = "Envanenamento por radiação"
+							nome = "Envenenamento por radiação"
 						}
 						largura = string_width(nome) +  string_width(": ") + string_width(doenca[1])
 					}
@@ -149,7 +148,7 @@ if clicou and image_index == image_number - 1{
 						if doenca[0] {
 							var nome = struct_get_names(obj_davi.doencas)[i]
 							if nome == "Radiacao" {
-								nome = "Envanenamento por radiação"
+								nome = "Envenenamento por radiação"
 							}
 							draw_text(mx - largura - 10, my + 80 + 50 * qtde, nome + ": " + string(doenca[1]))
 							qtde++
@@ -184,7 +183,7 @@ if clicou and image_index == image_number - 1{
 				if string_width(doenca[1]) + string_width(struct_get_names(obj_personagem.doencas)[i]) > largura {
 					var nome = struct_get_names(obj_personagem.doencas)[i]
 					if nome == "Radiacao" {
-						nome = "Envanenamento por radiação"
+						nome = "Envenenamento por radiação"
 					}
 					largura = string_width(nome) +  string_width(": ") + string_width(doenca[1])
 				}
@@ -208,7 +207,7 @@ if clicou and image_index == image_number - 1{
 					if doenca[0] {
 						var nome = struct_get_names(obj_personagem.doencas)[i]
 						if nome == "Radiacao" {
-							nome = "Envanenamento por radiação"
+							nome = "Envenenamento por radiação"
 						}
 						draw_text(mx + 15, my + 80 + 50 * qtde, nome + ": " + string(doenca[1]))
 						qtde++

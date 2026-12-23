@@ -9,22 +9,6 @@ if room == rm_bunker {
 }
 if !passagem_dia and !is_dia and room == rm_bunker { //para que ele só morra depois que o dia passar
 	pode_conversar = true
-	if atributos.sede <= 0 {
-		obj_personagem.morte_davi = true
-		obj_personagem.msg_davi = "Davi morreu desidratado"
-	} 
-	if atributos.fome <= 0 {
-		obj_personagem.morte_davi = true
-		obj_personagem.msg_davi = "Davi morreu faminto"
-	}
-	if atributos.sanidade <= 0 {
-		obj_personagem.morte_davi = true
-		obj_personagem.msg_davi = "Davi se perdeu em desvario e cometeu suicídio"
-	}
-	if atributos.saude <= 0 and !obj_escada.clicou {
-		obj_personagem.morte_davi = true
-		obj_personagem.msg_davi = "Davi morreu da doença que lhe acometeu"
-	}
 }
 if mudou_humor {
 	if atributos.humor == "NEUTRO" {
@@ -37,7 +21,7 @@ if mudou_humor {
 		atributos.forca = forca_padrao + 20  
 		atributos.resistencia = resistencia_padrao - 20
 		atributos.sagacidade = sagacidade_padrao - 20
-		atributos.fortuna = fortuna_padrao - 20
+		atributos.fortuna = fortuna_padrao + 20
 	} else if atributos.humor == "APAVORADO" {
 		atributos.forca = forca_padrao + 20
 		atributos.resistencia = resistencia_padrao - 20
@@ -46,8 +30,8 @@ if mudou_humor {
 	} else if atributos.humor == "DEPRIMIDO" {
 		atributos.forca = forca_padrao - 20
 		atributos.resistencia = resistencia_padrao + 20
-		atributos.sagacidade = sagacidade_padrao - 20
-		atributos.fortuna = fortuna_padrao - 20 
+		atributos.sagacidade = sagacidade_padrao + 20
+		atributos.fortuna = fortuna_padrao - 20
 	} else if atributos.humor == "EXTASIADO" {
 		atributos.forca = forca_padrao + 20
 		atributos.resistencia = resistencia_padrao + 20
@@ -81,26 +65,26 @@ function andar(direcao) {
 	switch direcao {
 		case "cima":
 			sprite_index = spr_davi_up
-			y -= 30 * delta_time / 1000000
+			y -= 90 * delta_time / 1000000
 			if image_xscale == -1 {
 				image_xscale = 1
 			}
 			break
 		case "baixo":
 			sprite_index = spr_davi_down
-			y += 30 * delta_time / 1000000
+			y += 90 * delta_time / 1000000
 			if image_xscale == -1 {
 				image_xscale = 1
 			}
 			break
 		case "esquerda":
 			sprite_index = spr_davi_right
-			x -= 30 * delta_time / 1000000
+			x -= 90 * delta_time / 1000000
 			image_xscale = -1
 			break
 		case "direita":
 			sprite_index = spr_davi_right
-			x += 30 * delta_time / 1000000
+			x += 90 * delta_time / 1000000
 			if image_xscale == -1 {
 				image_xscale = 1
 			}
@@ -137,22 +121,15 @@ function acerto_de_contas(slot) {
 if global.tem_tela_aberta {
 	audio_stop_sound(snd_passos_davi)
 }
+if room == rm_bunker {
+	if obj_diario.dia != dia_bunker or comecou_dia {
+		posicionar_no_dia()
+	}
+}
 
 if !global.tem_tela_aberta and room == rm_bunker {
-	if obj_diario.dia != dia_bunker {
-		comecou_dia = true
-		dia_bunker = obj_diario.dia
-		terminou = 0
-		}
 	switch obj_diario.dia % 5 {
 		case 0:
-			if comecou_dia {
-				comecou_dia = false
-				x = 1121
-				y = 354
-				terminou = 0
-				frames = 0
-			}
 			if terminou == 0 {
 				audio_stop_sound(snd_passos_davi);
 				sprite_index = spr_davi_idle_down
@@ -176,12 +153,14 @@ if !global.tem_tela_aberta and room == rm_bunker {
 				}
 			} else if terminou == 2 {
 				audio_stop_sound(snd_passos_davi);
-				sprite_index = spr_davi_idle_down
+				sprite_index = spr_davi_idle_right
+				image_xscale = -1
 				if frames == 0 {
 					frames = 1
 					tempo = current_time / 1000 + 30
 				}
 				if current_time / 1000 >= tempo {
+					image_xscale = 1
 					terminou = 3
 					frames = 0
 				}
@@ -198,13 +177,6 @@ if !global.tem_tela_aberta and room == rm_bunker {
 			}
 			break
 		case 1:
-			if comecou_dia {
-				comecou_dia = false
-				x = 250
-				y = 270
-				terminou = 0
-				frames = 0
-			}
 			if terminou == 0 {
 				audio_stop_sound(snd_passos_davi);
 				sprite_index = spr_davi_idle_down
@@ -309,7 +281,7 @@ if !global.tem_tela_aberta and room == rm_bunker {
 					terminou = 10
 				}
 			} else if terminou == 10 {
-				sprite_index = spr_davi_idle_down
+				sprite_index = spr_davi_idle_up
 				//fica parado o resto
 			}
 			break
@@ -317,13 +289,6 @@ if !global.tem_tela_aberta and room == rm_bunker {
 			//só dorme
 			break
 		case 3:
-			if comecou_dia {
-				comecou_dia = false
-				x = 1021
-				y = 350
-				terminou = 0
-				frames = 0
-			}
 			if terminou == 0 {
 				andar("direita")
 				if frames == 0 {
@@ -367,13 +332,6 @@ if !global.tem_tela_aberta and room == rm_bunker {
 			}
 			break
 		case 4:
-			if comecou_dia {
-				comecou_dia = false
-				x = 1021 + 179
-				y = 350
-				terminou = 0
-				frames = 0
-			}
 			if terminou == 0 {
 				andar("baixo")
 				if frames == 0 {
@@ -396,7 +354,8 @@ if !global.tem_tela_aberta and room == rm_bunker {
 				}
 			} else if terminou == 2 {
 				audio_stop_sound(snd_passos_davi);
-				sprite_index = spr_davi_idle_down
+				sprite_index = spr_davi_idle_right
+				image_xscale = -1
 				if frames == 0 {
 					frames = 1
 					tempo = current_time / 1000 + 20
@@ -404,6 +363,7 @@ if !global.tem_tela_aberta and room == rm_bunker {
 				if current_time / 1000 >= tempo {
 					terminou = 3
 					frames = 0
+					image_xscale = 1
 				}
 			} else if terminou == 3 {
 				andar("baixo")
@@ -427,7 +387,8 @@ if !global.tem_tela_aberta and room == rm_bunker {
 				}
 			} else if terminou == 5 {
 				audio_stop_sound(snd_passos_davi);
-				sprite_index = spr_davi_idle_down
+				sprite_index = spr_davi_idle_right
+				image_xscale = -1
 				//fica parado ou dorme
 			}
 	}
@@ -435,22 +396,14 @@ if !global.tem_tela_aberta and room == rm_bunker {
 
 if mouse_check_button_pressed(mb_left) and !global.tem_tela_aberta and room == rm_casa and point_distance(x, y, obj_personagem.x, obj_personagem.y) <= 100 {
 	if (point_in_rectangle(mouse_x, mouse_y, x - 30, y - 110, x + 30, y + 86)) {
-		switch obj_personagem.slot_selecionado {
-			case 1:
-				obj_personagem.slot1 = global.coletar_destruir(object_index, obj_personagem.item_selecionado)
-				break
-			case 2:
-				obj_personagem.slot2 = global.coletar_destruir(object_index, obj_personagem.item_selecionado)
-				break
-			case 3:
-				obj_personagem.slot3 = global.coletar_destruir(object_index, obj_personagem.item_selecionado)
-				break
-			case 4:
-				obj_personagem.slot4 = global.coletar_destruir(object_index, obj_personagem.item_selecionado)
-				break
-			case 5:
-				obj_personagem.slot5 = global.coletar_destruir(object_index, obj_personagem.item_selecionado)
-				break
+		//Davi ocupa os 5 slots; antes, com algum item na mão, esse item era perdido
+		if hotbar_vazia() {
+			audio_play_sound(snd_menu_in, 1, false)
+			var _slot = obj_personagem.slot_selecionado
+			variable_instance_set(obj_personagem.id, "slot" + string(_slot), global.coletar_destruir(object_index))
+			exit
+		} else {
+			avisar_sem_espaco()
 		}
 	}
 }
@@ -477,7 +430,8 @@ if (mouse_check_button_pressed(mb_left) and !global.tem_tela_aberta and room == 
 		if room == rm_bunker {
 			if obj_escada.curativo_davi {
 				if obj_personagem.item_selecionado == obj_curativo {
-					obj_escada.curativo_davi = false
+					remedio = true
+					global.tem_tela_aberta = true
 				}
 			}
 		}
@@ -534,7 +488,7 @@ if beber_agua and room == rm_bunker {
 				aumento_sede = 100 - atributos.sede
 				atributos.sede = 100
 			} else {
-				aumento_sede = valor_agua
+				aumento_sede = obj_personagem.valor_agua
 				atributos.sede += obj_personagem.valor_agua 
 			}
 			if obj_personagem.slot_selecionado == 1 {
@@ -657,7 +611,7 @@ if alimento and room == rm_bunker {
 				aumento_fome = variable_struct_get(global.fome, object_get_name(obj_personagem.item_selecionado)) - (atributos.fome - 100)
 				atributos.fome = 100
 			} else {
-				aumento_fome = variable_struct_get(global.fome, obj_personagem.item_selecionado)
+				aumento_fome = variable_struct_get(global.fome, object_get_name(obj_personagem.item_selecionado))
 			}
 			if obj_personagem.slot_selecionado == 1 {
 				obj_personagem.consumir(obj_personagem.slot1, obj_personagem.slot1_n, obj_personagem.slot1_novo)

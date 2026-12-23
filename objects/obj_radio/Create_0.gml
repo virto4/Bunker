@@ -94,19 +94,19 @@ noticias = [
 	["Bom dia, telespectadores. Cá estamos para discutir as noticias mais relevantes da semana.", 
 	"Primeiramente, é de cunho comunitário a informação de que ocorreu, em 16/07, a explosão nuclear que danificou a atmosfera terrestre.",
 	"Tal explosão é apontada como resultado de um teste por parte dos nazistas na guerra. Por hoje é só, até semana que vem."],
-	["Crise climática global com tempestades gigantes de névoa radiotiva se intensifica; especialistas apontam recuperação total do planeta para alguns milhares de anos, considerando a meia vida do isótopo mais instável do urânio.",
-	"Além disso, com o comércio global estagnado, governos tem dificuldade de abrigar ou suprir nessecidades do povo. Boa noite"],
-	["Animais mutantes começam a aparecer e atacar sobreviventes: baratas com 20 centímetros de comprimento; formgas com venenos capaz de matar 3 pessoas; até mesmo mulheres humanas dão luz à crianças com deficiências nunca antes vistas."],
-	["Terremoto de magnetude 9.8 no Japão causa submersão de toda uma ilha e tsunamis por todo o pacífico; estimativas dizem que a população mundial restante está na casa dos 100 milhões, e deve cair a 0 nos próximas 2 anos."],
+	["Crise climática global com tempestades gigantes de névoa radioativa se intensifica; especialistas apontam recuperação total do planeta para alguns milhares de anos, considerando a meia vida do isótopo mais instável do urânio.",
+	"Além disso, com o comércio global estagnado, governos tem dificuldade de abrigar ou suprir necessidades do povo. Boa noite"],
+	["Animais mutantes começam a aparecer e atacar sobreviventes: baratas com 20 centímetros de comprimento; formigas com venenos capaz de matar 3 pessoas; até mesmo mulheres humanas dão luz à crianças com deficiências nunca antes vistas."],
+	["Terremoto de magnitude 9.8 no Japão causa submersão de toda uma ilha e tsunamis por todo o pacífico; estimativas dizem que a população mundial restante está na casa dos 100 milhões, e deve cair a 0 nos próximas 2 anos."],
 	["Presidente dos EUA renuncia ao cargo e desaparece misteriosamente; Congresso, com apenas 3 representantes vivos, se recusa a comentar.",
 	"Além da fome, a criminalidade aumenta pelo planeta: furto, latrocínio, estupro, homicídio..."],
 	["Líderes mundiais propõem a criação da Organização das Nações Unidas (ONU), para gerenciar as crises. Protocolo não é aceito e continuamos cada um por si.", ],
-	["ONG's da região, munidas de fazendas hidropônicas, tomam decisão de ajudar os moradores locais resisdentes em abrigos.", 
+	["ONG's da região, munidas de fazendas hidropônicas, tomam decisão de ajudar os moradores locais residentes em abrigos.", 
 	" Compareça no endereço da organização: Rua 13 de Maio, número 220 se quiser receber algo."],
 	["Nível do mar começa a subir devido ao derretimento das geleiras; terras emersas agora são 70% do que eram antes."
 	,"Intemperismo físico começa a deformar grandes formações rochosas pela erosão, ocasionando grandes falhas geológicas e formação de enormes crateras em locais aleatórios;",
-	"URSS ameaça tomar terras de toda a Europa que não foram afetadas, para fortalecer sua própria população; é possúvel que a Guerra seja retomada?"],
-	["EUA começam a investir no projeto Apolo, para levar cidadãos do país à Lua na intensão de reestabelecer a humanidade;",
+	"URSS ameaça tomar terras de toda a Europa que não foram afetadas, para fortalecer sua própria população; é possível que a Guerra seja retomada?"],
+	["EUA começam a investir no projeto Apolo, para levar cidadãos do país à Lua na intenção de reestabelecer a humanidade;",
 	" URSS corre atrás dos prejuízos de sua empreitada anterior para concorrer com os EUA."],
 	["Misteriosos Homens de Preto são vistos invadindo bunkers por toda parte; não se sabe o que querem nem o que fazem.",
 	"Só se sabe que, depois que aparecem, ou matam os habitantes do abrigo ou os levam embora. "],
@@ -148,13 +148,13 @@ curandeiro = false
 
 sobrevivencia_id = 0
 sobrevivencia = [
-	["Nesse programa, possarei para vocês técnics de sobrevivência após o apocalipse.", 
+	["Nesse programa, passarei para vocês técnicas de sobrevivência após o apocalipse.", 
 	"Na edição de hoje, ensinarei algumas técnicas de reparo no seu abrigo. É simples: tome cuidado com as ventilações, sempre limpando quando precisar; use água sanitária para retirar mofo das paredes e corrija vazamentos ou rachaduras no chão e teto.",
 	"Semana que vem tem mais. Até lá!"],//0
 	["Num mundo conturbado como esse, é imprescindível saber se defender. Portanto, darei dicas sobre porte de armas de fogo.", " É simples: desative a trava de segurança e mire, com olhos fixos no alvo. Não tenha insegurança e não exite, mas também não seja confiante demais.",
 	"procure mirar em partes não vitais e puxe o gatilho; lembre-se de abastecer-se de munições regularmente e pense que aqui é matar ou morrer.", "Boa noite e até mais."],//1 SNIPER
 	["Boa noite: no dia de hoje falaremos sobre ferramentas de corte. Elas são suas maiores aliadas; machados, facas, facões, canivetes... cada uma tem sua função e podem ser usadas como armas ou ferramentas.",
-	" Deixe elas sempre afiadas; para isso, basta água e uma pedra para amolar, e o procedimento é simples: esfregue a lâmina na pedra a um ãngulo de 45°, com movimentos circulares.",
+	" Deixe elas sempre afiadas; para isso, basta água e uma pedra para amolar, e o procedimento é simples: esfregue a lâmina na pedra a um ângulo de 45°, com movimentos circulares.",
 	"Para usar e não se ferir, procure sempre portar e utilizar a arma num ângulo também próximo aos 45°. Espero ter ajudado e até a vista."],//2 FERRAMENTEIRO
 	["No episódio de hoje, trataremos sobre sobrevivência na mata. As 4 principais coisas são: água, alimento, abrigo e fogo. Sua prioridade é aquela que estará mais escassa em sua região. ",
 	"Procure filtrar e aquecer a água de córregos para beber; monte armadilhas para pequenos animais e aprenda a diagnosticar se uma planta é venenosa ou não.",
@@ -164,8 +164,8 @@ sobrevivencia = [
 	["Mente forte vence – O desespero é o maior inimigo. Respire fundo, planeje e aja. Você é mais resistente do que imagina!"],//5
 	["Silêncio é ouro – Evite gritar ou fazer barulho desnecessário. Sons atraem curiosos – e nem todos são amigos."],//6
 	["[REPRISE] Boa noite: no dia de hoje falaremos sobre ferramentas de corte. Elas são suas maiores aliadas; machados, facas, facões, canivetes... cada uma tem sua função e podem ser usadas como armas ou ferramentas.",
-	"[REPRISE] Deixe elas sempre afiadas; para isso, basta água e uma pedra para amolar, e o procedimento é simples: esfregue a lâmina na pedra a um ãngulo de 45°, com movimentos circulares.",
-	"[REPRISE] Para usar e não se ferir, procure sempre portar e utilizar a arma num ângulo tambbém próximo aos 45°. Espero ter ajudado e até a vista."],//7 FERRAMENTEIRO
+	"[REPRISE] Deixe elas sempre afiadas; para isso, basta água e uma pedra para amolar, e o procedimento é simples: esfregue a lâmina na pedra a um ângulo de 45°, com movimentos circulares.",
+	"[REPRISE] Para usar e não se ferir, procure sempre portar e utilizar a arma num ângulo também próximo aos 45°. Espero ter ajudado e até a vista."],//7 FERRAMENTEIRO
 	["Hoje falaremos sobre primeiros socorros. O básico é o XABCDE: comece verificando hemorragias; em seguida vias aéreas, respiração, circulação, disposição e, por fim, exposição. Boa noite."],//8 CURANDIERO MESTRE
 	["Defesa contra animais silvestres: não que tenham sobrado muitos mais, mas as dica de ouro é a seguinte: mantenha contato visual e retroceda lentamente; em alguns casos, se não funcionar, assuste o animal, tenatndo mostrar-se mais forte e alto. Boa noite."],//9
 	["Nós salvam vidas – Domine nós como o parafuso e o prussik para escalar, prender armadilhas ou construir abrigos."],//10
@@ -196,3 +196,18 @@ jesus = [
 	["'Perdoai setenta vezes sete' (Mateus 18:22) – O perdão liberta. Deixe o ódio e viva em paz."],
 	["'Quem crê em Mim terá a vida eterna' (João 3:16) – Jesus é o caminho. Creia e seja salvo!"],
 ]
+
+// Em 50 dias cabem 7 programas de culinária e 8 de sobrevivência. O que é essencial vem antes:
+// o chucrute (cura do escorbuto) precisa ser ensinado antes do dia 36
+function trocar(_vetor, _a, _b) {
+	var _temp = _vetor[_a]
+	_vetor[_a] = _vetor[_b]
+	_vetor[_b] = _temp
+}
+trocar(cozinha, 2, 5)
+trocar(sobrevivencia, 3, 8)
+
+receitas_ensinadas = [obj_arroz_frango, obj_ovo_mexido, obj_chucrute, obj_bolo_chocolate, obj_bolo_quatro_quartos, obj_salada, obj_cookie, obj_escondidinho]
+habilidades_ensinadas = [-1, 0, 1, 7, 2] //índice em obj_personagem.habilidades: Sniper, Ferramenteiro, Curandeiro mestre e Golpe da morte
+receita_do_dia = noone
+habilidade_do_dia = -1

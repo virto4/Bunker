@@ -1,10 +1,15 @@
 /// @description Inserir descrição aqui
 // Você pode escrever seu código neste editor
 
+if morreu or global.tem_tela_aberta { //clicar várias vezes na mesma barata não conta de novo
+	exit
+}
+audio_play_sound(snd_barata_esmagada, 1, false)
 function matar(slot) {
 	if slot == obj_inseticida {
 		obj_controlador_evento.morreu_inseticida++
 		morreu_esmagada = false
+		audio_play_sound(snd_spray, 1, false)
 	}
 	morreu = true
 }

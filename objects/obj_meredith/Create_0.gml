@@ -28,7 +28,7 @@ if room == rm_bunker {
 	sprite_index = spr_meredith_sleep
 }
 
-msg = "Miau, maiu."
+msg = "Miau, miau."
 
 if room == rm_bunker {
 	tem_fala = true
@@ -48,4 +48,16 @@ function escrever(mensagem) {
 		char_index++
 		current_text =  string_copy(mensagem, 1, char_index)
 	}
+}
+
+function posicionar_no_dia() { //chamada com a tela escura, na passagem do dia
+	comecou_dia = false
+	dia_bunker = obj_diario.dia
+	terminou = 0
+	frames = 0
+	image_xscale = 1
+	image_index = 0
+	sprite_index = (obj_diario.dia % 3 == 1) ? spr_meredith_sleep : spr_meredith_idle
+	x = 775
+	y = 530
 }

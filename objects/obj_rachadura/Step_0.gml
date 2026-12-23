@@ -4,11 +4,9 @@ depth = -y
 if numero == 1 {
 	sprite_index = spr_rachadura_1
 }
-if cliques == total {
-	if current_time > tempo_alpha + 20 {
-		alpha -= 0.05
-		tempo_alpha = current_time
-	} else {
+if cliques >= total { //some aos poucos
+	image_alpha -= 0.05
+	if image_alpha <= 0 {
 		instance_destroy()
 	}
 }

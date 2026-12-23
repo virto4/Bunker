@@ -15,9 +15,12 @@ if room == rm_bunker and !global.tem_tela_aberta {
 			hoje_tem = true
 			novo = false
 			doencas.Radiacao[0] = true
-			if instance_exists(obj_davi) and ativada {
+			if davi_presente() {
 				obj_davi.doencas.Radiacao[0] = true
 			}
+			//o diário dá uma pista de que há radiação no ar
+			var _pagina = ds_list_find_value(obj_diario.paginas_escritas, obj_diario.dia + 1)
+			ds_list_replace(obj_diario.paginas_escritas, obj_diario.dia + 1, _pagina + "\n\nAcordei com um gosto metálico na boca e a pele formigando... Deve ter radiação vazando. É melhor passar o contador Geiger pelo Bunker e tapar o buraco com chumbo, antes que nos mate.")
 		}
 	}
 	if item_selecionado == obj_contador_geiger {
@@ -61,32 +64,6 @@ if room == rm_bunker and audio_is_playing(snd_geladeira_ronco) {
 	audio_stop_sound(snd_geladeira_ronco)
 }
 
-var is_dia = false
-if room == rm_bunker {
-	if obj_diario.dia == dias_bunker + 1 {
-		is_dia = true
-	}
-}
-
-if !passagem_dia and !is_dia { //para que ele só morra depois que o dia passar
-	if atributos.sede <= 0 {
-		game_over = true
-		msg_game_over = "Seu personagem morreu desidratado"
-	} 
-	if atributos.fome <= 0 {
-		game_over = true
-		msg_game_over = "Seu personagem morreu faminto"
-	}
-	if atributos.sanidade <= 0 {
-		game_over = true
-		msg_game_over = "Seu personagem se perdeu em desvario e cometeu suicídio"
-	}
-	if atributos.saude <= 0 {
-		game_over = true
-		msg_game_over = "Seu personagem morreu da doença que lhe acometeu"
-	}
-}
-
 if mudou_humor {
 	if atributos.humor == "NEUTRO" {
 		atributos.forca = forca_padrao
@@ -95,10 +72,10 @@ if mudou_humor {
 		atributos.resistencia = resistencia_padrao
 	}
 	if atributos.humor == "COLÉRICO" {
-		atributos.forca = forca_padrao + 20  
+		atributos.forca = forca_padrao + 20
 		atributos.resistencia = resistencia_padrao - 20
 		atributos.sagacidade = sagacidade_padrao - 20
-		atributos.fortuna = fortuna_padrao - 20
+		atributos.fortuna = fortuna_padrao + 20
 	} else if atributos.humor == "APAVORADO" {
 		atributos.forca = forca_padrao + 20
 		atributos.resistencia = resistencia_padrao - 20
@@ -107,8 +84,8 @@ if mudou_humor {
 	} else if atributos.humor == "DEPRIMIDO" {
 		atributos.forca = forca_padrao - 20
 		atributos.resistencia = resistencia_padrao + 20
-		atributos.sagacidade = sagacidade_padrao - 20
-		atributos.fortuna = fortuna_padrao - 20 
+		atributos.sagacidade = sagacidade_padrao + 20
+		atributos.fortuna = fortuna_padrao - 20
 	} else if atributos.humor == "EXTASIADO" {
 		atributos.forca = forca_padrao + 20
 		atributos.resistencia = resistencia_padrao + 20
@@ -147,7 +124,31 @@ if global.tem_tela_aberta {
 	image_speed = 1
 }
 
-sprite_index = spr_roger_idle_down
+switch ultimo_apertado {
+	case inputs.esquerda:
+		image_xscale = -1
+		image_speed = 1
+		sprite_index = spr_roger_idle_right
+		break
+	case inputs.direita:
+		if image_xscale == -1 {
+			image_xscale = 1
+		}
+		sprite_index = spr_roger_idle_right
+		break
+	case inputs.baixo:
+		if image_xscale == -1 {
+			image_xscale = 1
+		}
+		sprite_index = spr_roger_idle_down
+		break
+	case inputs.cima:
+		if image_xscale == -1 {
+			image_xscale = 1
+		}
+		sprite_index = spr_roger_idle_up
+		break
+}
 
 if !apertou_pulo {
 	depth = -y
@@ -170,43 +171,68 @@ var _cima, _baixo, _pulo, _esquerda, _direita
 	_baixo = keyboard_check(inputs.baixo)
 	_pulo = keyboard_check_pressed(inputs.pulo)
 
-if _esquerda or _direita or _cima or _baixo and !global.tem_tela_aberta {
-	   if (!audio_is_playing(snd_passos_roger)) {
-        audio_play_sound(snd_passos_roger, 1, true);
-    }
+if (_esquerda or _direita or _cima or _baixo) and !global.tem_tela_aberta {
+	if (!audio_is_playing(snd_passos_roger)) {
+		audio_play_sound(snd_passos_roger, 1, true);
+	}
+	var lancar = true
+	if place_meeting(x + 30, y + 60, obj_colidivel) {
+		lancar = false
+	} else if place_meeting(x - 15, y + 60, obj_colidivel) {
+		lancar = false
+	} else if place_meeting(x, y + 35, obj_colidivel) {
+		lancar = false
+	} else if place_meeting(x, y + 65, obj_colidivel) {
+		lancar = false
+	} else if apertou_pulo {
+		lancar = false
+	}
+	if lancar {
+		var part_x = random_range(-12, 12) + x
+		var part_y = random_range(-12, 12) + y + 60
+		part_system_depth(sistema, depth + 1)
+		part_particles_create(sistema, part_x, part_y, part_passos, 5);
+	}
 } else {
 	 audio_stop_sound(snd_passos_roger);
 }
 
 if pode_comecar and !opcoes and !global.tem_tela_aberta {
-
-	if !global.tem_tela_aberta and keyboard_check_pressed(vk_escape) {
+	if keyboard_check_pressed(vk_escape) {
 		global.tem_tela_aberta = true
 		opcoes = true
 	}
-	if _esquerda {
-		sprite_index = spr_roger_right
-		image_xscale = -1
-		image_speed = 1
-	} else if _direita {
-		if image_xscale == -1 {
-			image_xscale = 1
+	if !apertou_pulo {
+		if (_esquerda and _direita) or (_cima and _baixo) {
+			//deixa no sprite da ultima tecla apertada
+		} else if _esquerda {
+			sprite_index = spr_roger_right
+			image_xscale = -1
+			image_speed = 1
+			ultimo_apertado = inputs.esquerda
+		} else if _direita {
+			if image_xscale == -1 {
+				image_xscale = 1
+			}
+			sprite_index = spr_roger_right
+			image_speed = 1
+			ultimo_apertado = inputs.direita
+		} else if _baixo {
+			if image_xscale == -1 {
+				image_xscale = 1
+			}
+			sprite_index = spr_roger_down
+			image_speed = 1
+			ultimo_apertado = inputs.baixo
+		} else if _cima {
+			if image_xscale == -1 {
+				image_xscale = 1
+			}
+			sprite_index = spr_roger_up
+			ultimo_apertado = inputs.cima
+		} else {
+			image_speed = 1
 		}
-		sprite_index = spr_roger_right
-		image_speed = 1
-	} else if _baixo {
-		if image_xscale == -1 {
-			image_xscale = 1
-		}
-		sprite_index = spr_roger_down
-		image_speed = 1
-	} else if _cima {
-		if image_xscale == -1 {
-			image_xscale = 1
-		}
-		sprite_index = spr_roger_DEFINITIVO
-	} else {
-		image_speed = 1
 	}
 
 	if _pulo and !apertou_pulo {
@@ -246,37 +272,14 @@ if pode_comecar and !opcoes and !global.tem_tela_aberta {
 		}
 	}
 	
-	if desenhar and instance_exists(item_segurado) {
-		if tempo == false {
-			tempo2 = current_time
-			tempo = true
-			item_segurado.image_alpha = 0
+	with (obj_coletavel) { //itens devolvidos reaparecem aos poucos; cada um cuida da própria transparência
+		if image_alpha < 1 {
+			image_alpha = min(1, image_alpha + 0.05)
 		}
-		if item_segurado.image_alpha == 1 {
-			desenhar = false
-			tempo = false
-		} else {
-			if current_time > tempo2 + 1 * delta_time / 1000000 {
-				item_segurado.image_alpha += 0.05
-				tempo2 = current_time
-			}
-		}
-	} else if desenhar2 {
-		if tempo == false {
-			tempo2 = current_time
-			tempo = true
-			item_segurado.image_alpha = 0
-		}
-		if item_segurado.image_alpha == 1 and !segunda_vez {
-			segunda_vez = true
-			item_segurado.image_alpha = 0
-		} else if item_segurado.image_alpha == 1 and segunda_vez {
-			tempo = false
-			desenhar2 = false
-			segunda_vez = false
-		} else if current_time > tempo2 + 1 * delta_time / 1000000 {
-				item_segurado.image_alpha += 0.1
-				tempo2 = current_time
+	}
+	if instance_exists(obj_davi) {
+		if obj_davi.image_alpha < 1 {
+			obj_davi.image_alpha = min(1, obj_davi.image_alpha + 0.05)
 		}
 	}
 	
@@ -308,7 +311,7 @@ if pode_comecar and !opcoes and !global.tem_tela_aberta {
 	}
 	if mudar_volume {
 		var _posicao = mx - (960 - 160)
-		var _volume = _posicao / 320
+		var _volume = clamp(_posicao / 320, 0, 1)
 		audio_master_gain(_volume)
 	}
 	
@@ -339,8 +342,9 @@ if pode_comecar and !opcoes and !global.tem_tela_aberta {
 	
 	if point_in_rectangle(mx, my, 960 - 65, 540 - 185, 960 + 65, 540 - 115) {
 		if mouse_check_button_pressed(mb_left) {
-			room_goto(rm_tela_inicial)
+			audio_stop_all()
 			ds_list_clear(global.itens_pegos)
+			room_goto(rm_tela_inicial)
 		}
 	}
 	
@@ -512,7 +516,7 @@ if alimento and room == rm_bunker {
 				aumento_fome = variable_struct_get(global.fome, object_get_name(obj_personagem.item_selecionado)) - (atributos.fome - 100)
 				atributos.fome = 100
 			} else {
-				aumento_fome = variable_struct_get(global.fome, obj_personagem.item_selecionado)
+				aumento_fome = variable_struct_get(global.fome, object_get_name(obj_personagem.item_selecionado))
 			}
 			if obj_personagem.slot_selecionado == 1 {
 				consumir(obj_personagem.slot1, slot1_n, slot1_novo)
@@ -544,7 +548,9 @@ if alimento and room == rm_bunker {
 	}
 }
 
-if tutorial_ask {
+atualizar_musica()
+
+if tutorial_ask and !tut_saindo {
 	var mx = device_mouse_x_to_gui(0)
 	var my = device_mouse_y_to_gui(0)
 	if point_in_rectangle(mx, my, sim[0][0], sim[0][1], sim[1][0], sim[1][1]) {

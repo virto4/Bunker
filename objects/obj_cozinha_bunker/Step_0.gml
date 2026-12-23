@@ -1,5 +1,12 @@
 /// @description Inserir descrição aqui
 // Você pode escrever seu código neste editor
+if esc {
+	esc = false
+	clicou = false
+	global.tem_tela_aberta = false
+	global.tela_hotbar = false
+}
+
 function destruir_slot(itens) {
 	for (var i = 0; i < array_length(itens); i++) {
 		var qtde = itens[i][1]
@@ -33,6 +40,9 @@ function destruir_slot(itens) {
 }
 
 if clicou {
+	if esc_apertado() {
+		esc = true
+	}
 	if mouse_check_button_pressed(mb_left) {
 		var width = sprite_get_width(spr_voltar) / 2
 		var height = sprite_get_height(spr_voltar) / 2
@@ -109,7 +119,7 @@ if clicou {
 			obj_freezer.quantidades[18][1] += 1
 			variable_struct_set(obj_personagem.qtde_itens1, "obj_salada", variable_struct_get(obj_personagem.qtde_itens1, "obj_salada") + 1)
 			variable_struct_set(obj_personagem.qtde_itens1, "obj_alface", variable_struct_get(obj_personagem.qtde_itens1, "obj_alface") - 1)
-			variable_struct_set(obj_personagem.qtde_itens1, "onj_frango", variable_struct_get(obj_personagem.qtde_itens1, "obj_frango") - 1)
+			variable_struct_set(obj_personagem.qtde_itens1, "obj_frango", variable_struct_get(obj_personagem.qtde_itens1, "obj_frango") - 1)
 			destruir_slot([["obj_frango", 14], ["obj_alface", 2]])
 		}
 		if cozinhou and !audio_is_playing(snd_cozinhar) {
@@ -155,7 +165,7 @@ if variable_struct_get(obj_personagem.qtde_itens1, "obj_frango") >= 1 and variab
 	escondidinho = false
 }
 
-if  variable_struct_get(obj_personagem.qtde_itens1, "repolho") >= 1 and ds_list_find_index(receitas, obj_chucrute) != -1 {
+if  variable_struct_get(obj_personagem.qtde_itens1, "obj_repolho") >= 1 and ds_list_find_index(receitas, obj_chucrute) != -1 {
 	chucrute = true
 } else {
 	chucrute = false

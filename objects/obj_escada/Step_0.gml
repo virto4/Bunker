@@ -30,88 +30,38 @@ if room == rm_bunker {
 if clicou and !derrotou {
 	var mx = device_mouse_x_to_gui(0)
 	var my = device_mouse_y_to_gui(0)
-	if point_in_rectangle(mx, my, 960 - 128, 863, 960 + 128, 943) and !morte_roger and !morte_davi and !batalha {
-		cor_atacar = #99093D
-	} else {
-		cor_atacar = #990A0E
+	var alvo_antes = alvo_mouse + string(alvo_indice)
+	alvo_mouse = descobrir_alvo(mx, my)
+	if alvo_indice >= 0 and alvo_mouse + string(alvo_indice) != alvo_antes {
+		audio_play_sound(snd_menu_mouse, 1, false)
+	}
+	cor_atacar = (alvo_mouse == "atacar") ? #99093D : #990A0E
+	cor_correr = (alvo_mouse == "correr") ? #B25A0B : #B2760B
+	cor_hab = (alvo_mouse == "hab_roger") ? #335A66 : #43717F
+	cor_hab_1 = (alvo_mouse == "hab_davi") ? #335A66 : #43717F
+	cor_circulo2 = (alvo_mouse == "arma_roger") ? #649910 : #2E7F0E
+	cor_circulo1 = (alvo_mouse == "arma_davi") ? #649910 : #2E7F0E
+	
+	var alvo_clicado = ""
+	if mouse_check_button_pressed(mb_left) and !instrucoes {
+		alvo_clicado = alvo_mouse
+		clicar_na_batalha()
 	}
 	
-	if point_in_rectangle(mx, my, 960 - 128, 963, 960 + 128, 1043) and !morte_roger and !morte_davi and !batalha and correr {
-		cor_correr = #B25A0B
-		if mouse_check_button_pressed(mb_left) and !instrucoes {
-			if !inimigo.fugir {
-				mensagem = true
-				codigo = "Não há para onde correr"
-			} else {
-				escureceu3 = true
-			}
-		}
-	} else {
-		cor_correr = #B2760B
-	}
-	
-	var x_roger = 172
-	var y_roger = 894
-	var humor = obj_personagem.atributos.humor
-	var novo_y_roger = y_roger - 128 - 45 - string_height(humor)
-	if point_in_rectangle(mx, my, x_roger - 128, novo_y_roger - 160, x_roger + 128, novo_y_roger - 10) and !morte_roger and !morte_davi and !batalha {
-		if mouse_check_button_pressed(mb_left) and !instrucoes {
-			hab_roger = true
-			aux = true
-			tempo_aux = current_time / 1000 + 0.2
-		}
-		cor_hab = #335A66
-	} else {
-		cor_hab = #43717F
-	}
-	
-	if instance_exists(obj_davi) and !morte_roger and !morte_davi and !batalha {
-		if point_in_circle(mx, my, 1524, 894, 40) { //davi
-			cor_circulo1 = #649910
-			if mouse_check_button_pressed(mb_left) and !instrucoes {
-				selecionar_arma_davi = true
-				aux = true
-				tempo_aux = current_time / 1000 + 0.2
-			}
+	if alvo_clicado == "correr" {
+		if !inimigo.fugir {
+			mensagem = true
+			codigo = "Não há para onde correr"
+			tempo = current_time / 1000 + 3
+			mensagem_turno = false
 		} else {
-			cor_circulo1 = #2E7F0E
+			escureceu3 = true
 		}
-		
-		var x_davi = 1742
-		var y_davi = 894 
-		var humor_davi = obj_davi.atributos.humor
-		var novo_y = y_davi - 128 - 50 - string_height(humor_davi)
-		
-		if point_in_rectangle(mx, my, x_davi - 128, novo_y - 160, x_davi + 128, novo_y - 10) and !morte_roger and !morte_davi and !batalha {
-			if mouse_check_button_pressed(mb_left) and !instrucoes {
-				hab_davi = true
-				aux = true
-				tempo_aux = current_time / 1000 + 0.2
-			}
-			cor_hab_1 = #335A66
-		} else {
-			cor_hab_1 = #43717F
-		}
-	}
-	
-	if current_time / 1000 > tempo_aux {
-		aux = false
-	}
-	
-	if point_in_circle(mx, my, 390, 894, 40) and !morte_roger and !morte_davi and !batalha { //roger
-		cor_circulo2 = #649910
-		if mouse_check_button_pressed(mb_left) and !instrucoes {
-			selecionar_arma_roger = true
-			aux = true
-			tempo_aux = current_time / 1000 + 0.2
-		}
-	} else {
-		cor_circulo2 = #2E7F0E
 	}
 	
 	var pode_batalhar = true
 	
-	if point_in_rectangle(mx, my, 960 - 128, 863, 960 + 128, 943) and mouse_check_button_pressed(mb_left) and !batalha and !morte_davi and !morte_roger and !instrucoes {
+	if alvo_clicado == "atacar" {
 		if habilidade_davi == "Curandeiro mestre" and mestre_tempo2 and instance_exists(obj_davi) {
 			mensagem = true
 			codigo = "Davi ainda não pode usar esta habilidade"
@@ -138,7 +88,10 @@ if clicou and !derrotou {
 			mensagem_turno = false
 			pode_batalhar = false
 		}
-		if ((arma_davi == obj_pistola or arma_roger == obj_pistola) and tiros_pistola <= 0)
+		if instrucoes {
+				pode_batalhar = false
+			}
+			if ((arma_davi == obj_pistola or arma_roger == obj_pistola) and tiros_pistola <= 0)
 			or ((arma_davi == obj_metralhadora or arma_roger == obj_metralhadora) and tiros_metra <= 0) {
 			mensagem = true
 			codigo = "Sua arma não pode ser utilizada"

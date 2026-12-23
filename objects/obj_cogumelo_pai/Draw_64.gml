@@ -1,3 +1,6 @@
+if obj_controlador_evento.instancia_clicada != id { //são 6 cogumelos: só o clicado abre a caixa e faz efeito
+	exit
+}
 if obj_controlador_evento.clicou_cogumelo {
 	draw_sprite_ext(spr_dialogo, 0, 1920 / 2, 880, obj_controlador_evento.scale_cogumelo, obj_controlador_evento.scale_cogumelo, 0, c_white, 1)
 	if obj_controlador_evento.scale_cogumelo < 5 {
@@ -50,7 +53,8 @@ if obj_controlador_evento.clicou_cogumelo {
 			obj_controlador_evento.primeiro = false
 		}
 		draw_text(300, 940, "Consumir")
-		if point_in_rectangle(mx, my, coordenada[1][0], coordenada[1][1], coordenada[1][2], coordenada[1][3]) {
+		var tem_davi = davi_presente()
+		if tem_davi and point_in_rectangle(mx, my, coordenada[1][0], coordenada[1][1], coordenada[1][2], coordenada[1][3]) {
 			if mouse_check_button_pressed(mb_left) {
 				obj_controlador_evento.tirar = true
 				obj_controlador_evento.clicou_cogumelo = false
@@ -78,7 +82,9 @@ if obj_controlador_evento.clicou_cogumelo {
 		} else {
 			obj_controlador_evento.segundo = false
 		}
-		draw_text(733 - largura_davi / 2, 940, "Dar a Davi")
+		if tem_davi {
+			draw_text(733 - largura_davi / 2, 940, "Dar a Davi")
+		}
 		if point_in_rectangle(mx, my, coordenada[2][0], coordenada[2][1], coordenada[2][2], coordenada[2][3]) {
 			if mouse_check_button_pressed(mb_left) {
 				obj_controlador_evento.tirar = true
@@ -120,11 +126,10 @@ if obj_controlador_evento.tirar {
 	} else {
 		global.tem_tela_aberta = false
 		obj_controlador_evento.tirar = false
+		obj_controlador_evento.instancia_clicada = noone
 		if obj_controlador_evento.destruir {
 			obj_controlador_evento.destruir = false
-			with obj_controlador_evento.instancia_clicada {
-				instance_destroy()
-			}
+			instance_destroy()
 		}
 	}
 }

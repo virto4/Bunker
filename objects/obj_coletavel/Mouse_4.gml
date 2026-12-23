@@ -24,7 +24,7 @@ if instance_exists(obj_ferramentas) {
 
 if object_index == obj_meredith and !global.tem_tela_aberta {
 	if room == rm_bunker {
-		if obj_controlador_evento.remedio_gata {
+		if obj_controlador_evento.remedio_gata and !obj_meredith.deu_remedio {
 			for (var i = 0; i < array_length(global.remedios); i++) {
 				if obj_personagem.item_selecionado == global.remedios[i] {
 					obj_meredith.question = true
@@ -49,27 +49,11 @@ if room == rm_bunker and (object_index == obj_meredith or object_index == obj_da
 }
 
 var is_pilha = false 
-if instance_exists(obj_radio) {
-	if obj_radio.pilhas and obj_personagem.item_selecionado == obj_pilha {
+if object_index == obj_radio and room == rm_bunker and !global.tem_tela_aberta {
+	if obj_radio.pilhas and obj_personagem.item_selecionado == obj_pilha { //troca a pilha do rádio
 		is_pilha = true
 		obj_radio.pilhas = false
-		switch obj_personagem.slot_selecionado {
-			case 1:
-				obj_personagem.casa(obj_personagem.slot1, obj_personagem.slot1_novo, obj_personagem.slot1_n)
-				break
-			case 2:
-				obj_personagem.casa(obj_personagem.slot2, obj_personagem.slot2_novo, obj_personagem.slot2_n)
-				break
-			case 3:
-				obj_personagem.casa(obj_personagem.slot3, obj_personagem.slot3_novo, obj_personagem.slot3_n)
-				break
-			case 4:
-				obj_personagem.casa(obj_personagem.slot4, obj_personagem.slot4_novo, obj_personagem.slot4_n)
-				break
-			case 5:
-				obj_personagem.casa(obj_personagem.slot5, obj_personagem.slot5_novo, obj_personagem.slot5_n)
-				break
-		}
+		obj_personagem.gastar_pilha()
 	}
 }
 
@@ -115,7 +99,7 @@ if object_index == obj_baralho and room == rm_bunker and !global.tem_tela_aberta
 	}
 }
 
-if !global.tem_tela_aberta and !nao and image_alpha == 1 {
+if !global.tem_tela_aberta and !nao and image_alpha >= 1 {
 	if !obj_personagem.coleta and obj_personagem.tutorial {
 		obj_personagem.coleta = true
 	}
